@@ -17,6 +17,8 @@ import { Route as AuthenticatedExportRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/classify-post'
+import { Route as ApiPublicIngestPostsRouteImport } from './routes/api/public/ingest-posts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +60,16 @@ const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicClassifyPostRoute = ApiPublicClassifyPostRouteImport.update({
+  id: '/api/public/classify-post',
+  path: '/api/public/classify-post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicIngestPostsRoute = ApiPublicIngestPostsRouteImport.update({
+  id: '/api/public/ingest-posts',
+  path: '/api/public/ingest-posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,6 +79,8 @@ export interface FileRoutesByFullPath {
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,6 +90,8 @@ export interface FileRoutesByTo {
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,6 +103,8 @@ export interface FileRoutesById {
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,6 +116,8 @@ export interface FileRouteTypes {
     | '/library'
     | '/queue'
     | '/stats'
+    | '/api/public/classify-post'
+    | '/api/public/ingest-posts'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -107,6 +127,8 @@ export interface FileRouteTypes {
     | '/library'
     | '/queue'
     | '/stats'
+    | '/api/public/classify-post'
+    | '/api/public/ingest-posts'
   id:
     | '__root__'
     | '/'
@@ -117,12 +139,16 @@ export interface FileRouteTypes {
     | '/_authenticated/library'
     | '/_authenticated/queue'
     | '/_authenticated/stats'
+    | '/api/public/classify-post'
+    | '/api/public/ingest-posts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicClassifyPostRoute: typeof ApiPublicClassifyPostRoute
+  ApiPublicIngestPostsRoute: typeof ApiPublicIngestPostsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -183,6 +209,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/classify-post': {
+      id: '/api/public/classify-post'
+      path: '/api/public/classify-post'
+      fullPath: '/api/public/classify-post'
+      preLoaderRoute: typeof ApiPublicClassifyPostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ingest-posts': {
+      id: '/api/public/ingest-posts'
+      path: '/api/public/ingest-posts'
+      fullPath: '/api/public/ingest-posts'
+      preLoaderRoute: typeof ApiPublicIngestPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -209,6 +249,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicClassifyPostRoute: ApiPublicClassifyPostRoute,
+  ApiPublicIngestPostsRoute: ApiPublicIngestPostsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
