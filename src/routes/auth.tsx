@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { pinLogin } from "@/lib/pin-login.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -24,6 +25,23 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pin, setPin] = useState("");
+
+  async function pinSubmit() {
+    setBusy(true);
+    const r = await pinLogin({ data: { pin } });
+    if (!r.ok) {
+      setBusy(false);
+      return void toast.error(r.error);
+    }
+    const { error } = await supabase.auth.setSession({
+      access_token: r.access_token,
+      refresh_token: r.refresh_token,
+    });
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    nav({ to: "/queue" });
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,6 +91,15 @@ function AuthPage() {
         >
           {mode === "in" ? "Need an account? Sign up" : "Have an account? Sign in"}
         </button>
+        <div className="space-y-2 border-t pt-5">
+          <Label htmlFor="pin">Or sign in with access code</Label>
+          <div className="flex gap-2">
+            <Input id="pin" type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} />
+            <Button type="button" variant="secondary" disabled={busy || !pin} onClick={pinSubmit}>
+              Enter
+            </Button>
+          </div>
+        </div>
       </form>
     </div>
   );
