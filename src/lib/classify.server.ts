@@ -33,7 +33,7 @@ export type Classification = {
 /** Strips code fences, parses and validates the model output. Throws on anything invalid. */
 export function parseClassification(raw: string): Classification {
   const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-  const o = JSON.parse(cleaned) as Record<string, unknown>;
+  const o = JSON.parse(cleaned) as { category?: unknown; context_type?: unknown; severity?: unknown; confidence?: unknown; rationale?: unknown; target_group?: unknown };
   if (!CATEGORIES.includes(o.category as never)) throw new Error(`invalid category: ${String(o.category)}`);
   if (!CONTEXT_TYPES.includes(o.context_type as never)) throw new Error(`invalid context_type: ${String(o.context_type)}`);
   const severity = Number(o.severity);
