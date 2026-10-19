@@ -12,9 +12,9 @@ export const pinLogin = createServerFn({ method: "POST" })
     await new Promise((r) => setTimeout(r, 800));
     if (data.pin !== LOGIN_PIN) return { ok: false as const, error: "Wrong code" };
 
-    const password = process.env.SHARED_REVIEWER_PASSWORD;
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+    const password = process.env["SHARED_REVIEWER_PASSWORD"];
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
     if (!password || !url || !key) return { ok: false as const, error: "Server not configured" };
 
     const { createClient } = await import("@supabase/supabase-js");
