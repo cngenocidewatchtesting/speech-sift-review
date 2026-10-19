@@ -32,12 +32,12 @@ function Corrections() {
 
   async function resolve(id: string, entryId: string, outcome: "corrected" | "withdrawn" | "keep") {
     const n = notes[id]?.trim();
-    if (!n) return toast.error("Add resolution notes first.");
+    if (!n) return void toast.error("Add resolution notes first.");
     const { error } = await supabase.from("corrections").update({ status: "resolved", resolution_notes: n }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     if (outcome !== "keep") {
       const r = await supabase.from("library_entries").update({ status: outcome }).eq("id", entryId);
-      if (r.error) return toast.error(r.error.message);
+      if (r.error) return void toast.error(r.error.message);
     }
     toast.success("Resolved");
     qc.invalidateQueries({ queryKey: ["corrections"] });

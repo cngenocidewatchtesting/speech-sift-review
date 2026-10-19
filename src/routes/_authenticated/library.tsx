@@ -28,14 +28,14 @@ function Library() {
   async function withdraw(id: string) {
     if (!confirm("Withdraw this entry from the library?")) return;
     const { error } = await supabase.from("library_entries").update({ status: "withdrawn" }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Entry withdrawn");
     qc.invalidateQueries({ queryKey: ["library"] });
   }
   async function requestCorrection() {
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("corrections").insert({ library_entry_id: correcting!, reason, requested_by: u.user!.id });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Correction requested");
     setCorrecting(null);
     setReason("");

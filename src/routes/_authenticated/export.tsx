@@ -50,7 +50,7 @@ function ExportPage() {
       .from("library_entries")
       .update({ export_batch_id: batch, exported_at: new Date().toISOString() })
       .in("id", rows.map((r) => r.id));
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     setFiles({ batch, csv: toCsv(out), json: JSON.stringify({ batch_id: batch, entries: out }, null, 2) });
     toast.success(`${out.length} entries marked as ${batch}`);
     qc.invalidateQueries({ queryKey: ["library"] });

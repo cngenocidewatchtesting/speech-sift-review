@@ -17,10 +17,9 @@ const queueQuery = queryOptions({
       .select("*, ai_classifications(*), reviews(id)");
     if (error) throw error;
     return data
-      .filter((p) => p.ai_classifications.length > 0 && p.reviews.length === 0)
-      .map((p) => {
+      .flatMap((p) => {
         const ai = [...p.ai_classifications].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-        return { ...p, ai };
+        return ai && p.reviews.length === 0 ? [{ ...p, ai }] : [];
       })
       .sort((a, b) => (b.ai.severity ?? 0) - (a.ai.severity ?? 0) || Number(b.ai.confidence ?? 0) - Number(a.ai.confidence ?? 0));
   },
