@@ -13,3 +13,5 @@
 - All data access is client-side via the generated browser client; RLS (has_role/is_staff) is the security boundary, so every table policy must require a role.
 - Library entries are created only by the `review_to_library` DB trigger on confirm reviews; never insert them from the app.
 - Signup trigger gives every new user `reviewer`; the first user ever also gets `admin`.
+- Ingestion/classification live as TanStack server routes under /api/public/* (not Edge Functions), guarded by the x-api-key == INGEST_API_KEY check in src/lib/classify.server.ts.
+- Claude is called via the Lovable AI Gateway /v1/messages with LOVABLE_API_KEY (no Anthropic key); classification failures are logged and leave the post unclassified.
