@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Speech Review Library
+- All data access is client-side via the generated browser client; RLS (has_role/is_staff) is the security boundary, so every table policy must require a role.
+- Library entries are created only by the `review_to_library` DB trigger on confirm reviews; never insert them from the app.
+- Signup trigger gives every new user `reviewer`; the first user ever also gets `admin`.
