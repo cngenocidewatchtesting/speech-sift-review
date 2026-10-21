@@ -16,7 +16,9 @@ import { Route as AuthenticatedCorrectionsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedExportRouteImport } from './routes/_authenticated/export'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as ApiPublicClassifyPendingRouteImport } from './routes/api/public/classify-pending'
 import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/classify-post'
 import { Route as ApiPublicCollectBlueskyRouteImport } from './routes/api/public/collect-bluesky'
@@ -59,9 +61,19 @@ const AuthenticatedQueueRoute = AuthenticatedQueueRouteImport.update({
   path: '/queue',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   id: '/stats',
   path: '/stats',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWatchlistRoute = AuthenticatedWatchlistRouteImport.update({
+  id: '/watchlist',
+  path: '/watchlist',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicClassifyPendingRoute =
@@ -103,7 +115,9 @@ export interface FileRoutesByFullPath {
   '/export': typeof AuthenticatedExportRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
@@ -118,7 +132,9 @@ export interface FileRoutesByTo {
   '/export': typeof AuthenticatedExportRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
@@ -135,7 +151,9 @@ export interface FileRoutesById {
   '/_authenticated/export': typeof AuthenticatedExportRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
@@ -152,7 +170,9 @@ export interface FileRouteTypes {
     | '/export'
     | '/library'
     | '/queue'
+    | '/settings'
     | '/stats'
+    | '/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
@@ -167,7 +187,9 @@ export interface FileRouteTypes {
     | '/export'
     | '/library'
     | '/queue'
+    | '/settings'
     | '/stats'
+    | '/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
@@ -183,7 +205,9 @@ export interface FileRouteTypes {
     | '/_authenticated/export'
     | '/_authenticated/library'
     | '/_authenticated/queue'
+    | '/_authenticated/settings'
     | '/_authenticated/stats'
+    | '/_authenticated/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
@@ -255,11 +279,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQueueRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/stats': {
       id: '/_authenticated/stats'
       path: '/stats'
       fullPath: '/stats'
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/watchlist': {
+      id: '/_authenticated/watchlist'
+      path: '/watchlist'
+      fullPath: '/watchlist'
+      preLoaderRoute: typeof AuthenticatedWatchlistRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/classify-pending': {
@@ -312,7 +350,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExportRoute: typeof AuthenticatedExportRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
+  AuthenticatedWatchlistRoute: typeof AuthenticatedWatchlistRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -320,7 +360,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExportRoute: AuthenticatedExportRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedQueueRoute: AuthenticatedQueueRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStatsRoute: AuthenticatedStatsRoute,
+  AuthenticatedWatchlistRoute: AuthenticatedWatchlistRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
