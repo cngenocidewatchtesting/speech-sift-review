@@ -138,6 +138,27 @@ export type Database = {
           },
         ]
       }
+      app_api_keys: {
+        Row: {
+          name: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          name: string
+          updated_at?: string
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
       collection_jobs: {
         Row: {
           cursor: number

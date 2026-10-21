@@ -29,6 +29,13 @@
       "when": 1792574153386,
       "tag": "0003_counter_speech_analyses",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792577117603,
+      "tag": "0004_app_api_keys",
+      "breakpoints": true
     }
   ]
 }
