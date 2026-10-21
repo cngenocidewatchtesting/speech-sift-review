@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { CounterRow } from "@/lib/counter-data";
+import { PostContext } from "@/components/PostContext";
 import { ExternalLink, Check, X, Copy } from "lucide-react";
 
 export function CounterReview({ row }: { row: CounterRow }) {
@@ -25,14 +26,13 @@ export function CounterReview({ row }: { row: CounterRow }) {
   return <article className="grid gap-8 border-t py-6 lg:grid-cols-2">
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"><span className="capitalize">{row.posts?.platform}</span><span>{row.language}</span><span>{new Date(row.created_at).toLocaleDateString()}</span></div>
-      {row.posts?.parent_text && <blockquote className="border-l-2 pl-4 text-sm text-muted-foreground whitespace-pre-wrap break-words">{row.posts.parent_text}</blockquote>}
-      <p className="whitespace-pre-wrap break-words leading-relaxed">{row.posts?.text}</p>
+      <PostContext text={row.posts?.text ?? ""} parentText={row.posts?.parent_text} />
       {row.posts?.post_url ? <a className="inline-flex items-center gap-2 break-all text-sm text-primary underline" href={row.posts.post_url} target="_blank" rel="noreferrer"><ExternalLink className="size-4 shrink-0" />Original post · {row.posts.post_url}</a> : <span className="text-sm text-muted-foreground">Manually pasted · no source link supplied</span>}
       {!!row.posts?.matched_phrases.length && <p className="text-sm text-muted-foreground">Matched: {row.posts.matched_phrases.join(" · ")}</p>}
     </section>
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap gap-3"><strong className={row.action === "escalate" ? "text-destructive" : "text-primary"}>{row.action.toUpperCase()}</strong><span>{row.category.replaceAll("_", " ")}</span><span className="text-muted-foreground">Severity {row.severity}/5</span></div>
-      <p className="text-sm text-muted-foreground">Target: {row.target_group || "—"} · {row.context_note}</p>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"><dt className="font-semibold text-muted-foreground">Target</dt><dd>{row.target_group || "—"}</dd><dt className="font-semibold text-muted-foreground">Context</dt><dd>{row.context_note || "—"}</dd></dl>
       <p className="break-words">{row.action_reason}</p>
       {row.action === "reply" && <><div className="flex flex-wrap justify-between gap-2 text-sm"><Label htmlFor={`reply-${row.id}`}>AI-written reply</Label><span className="text-muted-foreground">{row.reply_strategy} · {row.status}</span></div><Textarea id={`reply-${row.id}`} value={reply} onChange={e => setReply(e.target.value)} maxLength={4000} rows={4} disabled={row.status !== "pending"} />{row.status === "approved" && <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(reply); toast.success("Copied AI-written reply"); } catch { toast.error("Could not copy reply"); } }}><Copy className="size-4" />Copy approved reply</Button>}</>}
       {row.status === "pending" && <><Label htmlFor={`note-${row.id}`}>Reviewer note {row.action !== "reply" && "(required to reject)"}</Label><Textarea id={`note-${row.id}`} value={note} onChange={e => setNote(e.target.value)} maxLength={4000} rows={2} /><div className="flex flex-wrap gap-2">{row.action === "reply" && <Button disabled={busy || !reply.trim()} onClick={() => review("approved")}><Check className="size-4" />Approve</Button>}<Button variant="outline" disabled={busy || !note.trim()} onClick={() => review("rejected")}><X className="size-4" />Reject</Button></div></>}
