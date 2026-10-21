@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -19,7 +20,7 @@ const correctionsQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/corrections")({
-  head: () => ({ meta: [{ title: "Corrections — Speech Review Library" }] }),
+  head: () => pageMeta("Corrections", "Resolve correction requests for confirmed library entries."),
   loader: ({ context }) => context.queryClient.ensureQueryData(correctionsQuery),
   component: Corrections,
 });

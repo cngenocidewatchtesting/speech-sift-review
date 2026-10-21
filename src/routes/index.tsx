@@ -5,6 +5,8 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Speech Review Library" },
       { name: "description", content: "Internal review tool for flagged posts." },
       { property: "og:title", content: "Speech Review Library" },

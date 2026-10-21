@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +26,7 @@ const statsQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/stats")({
-  head: () => ({ meta: [{ title: "Stats — Speech Review Library" }] }),
+  head: () => pageMeta("Stats", "Review category counts and agreement between Claude and human reviewers."),
   loader: ({ context }) => context.queryClient.ensureQueryData(statsQuery),
   component: Stats,
 });

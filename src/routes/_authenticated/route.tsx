@@ -18,6 +18,8 @@ const NAV = [
   { to: "/export", label: "Export" },
   { to: "/stats", label: "Stats" },
   { to: "/corrections", label: "Corrections" },
+  { to: "/watchlist", label: "Watchlist" },
+  { to: "/settings", label: "Settings" },
 ] as const;
 
 function Layout() {
