@@ -398,6 +398,10 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      renew_collection_lease: {
+        Args: { job_name: string; owner_id: string }
+        Returns: boolean
+      }
       resume_collection_classifier: { Args: never; Returns: undefined }
       save_post_classification: {
         Args: { model_id: string; p_id: string; result: Json }
