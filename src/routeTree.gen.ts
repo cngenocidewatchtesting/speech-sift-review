@@ -18,7 +18,10 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
 import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/classify-post'
+import { Route as ApiPublicCollectBlueskyRouteImport } from './routes/api/public/collect-bluesky'
+import { Route as ApiPublicCollectRedditRouteImport } from './routes/api/public/collect-reddit'
 import { Route as ApiPublicIngestPostsRouteImport } from './routes/api/public/ingest-posts'
+import { Route as ApiPublicRetentionRouteImport } from './routes/api/public/retention'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -65,9 +68,24 @@ const ApiPublicClassifyPostRoute = ApiPublicClassifyPostRouteImport.update({
   path: '/api/public/classify-post',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCollectBlueskyRoute = ApiPublicCollectBlueskyRouteImport.update({
+  id: '/api/public/collect-bluesky',
+  path: '/api/public/collect-bluesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCollectRedditRoute = ApiPublicCollectRedditRouteImport.update({
+  id: '/api/public/collect-reddit',
+  path: '/api/public/collect-reddit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicIngestPostsRoute = ApiPublicIngestPostsRouteImport.update({
   id: '/api/public/ingest-posts',
   path: '/api/public/ingest-posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRetentionRoute = ApiPublicRetentionRouteImport.update({
+  id: '/api/public/retention',
+  path: '/api/public/retention',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -80,7 +98,10 @@ export interface FileRoutesByFullPath {
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
+  '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,7 +112,10 @@ export interface FileRoutesByTo {
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
+  '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,7 +128,10 @@ export interface FileRoutesById {
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
+  '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
+  '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,7 +144,10 @@ export interface FileRouteTypes {
     | '/queue'
     | '/stats'
     | '/api/public/classify-post'
+    | '/api/public/collect-bluesky'
+    | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/retention'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,7 +158,10 @@ export interface FileRouteTypes {
     | '/queue'
     | '/stats'
     | '/api/public/classify-post'
+    | '/api/public/collect-bluesky'
+    | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/retention'
   id:
     | '__root__'
     | '/'
@@ -140,7 +173,10 @@ export interface FileRouteTypes {
     | '/_authenticated/queue'
     | '/_authenticated/stats'
     | '/api/public/classify-post'
+    | '/api/public/collect-bluesky'
+    | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/retention'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -148,7 +184,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiPublicClassifyPostRoute: typeof ApiPublicClassifyPostRoute
+  ApiPublicCollectBlueskyRoute: typeof ApiPublicCollectBlueskyRoute
+  ApiPublicCollectRedditRoute: typeof ApiPublicCollectRedditRoute
   ApiPublicIngestPostsRoute: typeof ApiPublicIngestPostsRoute
+  ApiPublicRetentionRoute: typeof ApiPublicRetentionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -216,11 +255,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicClassifyPostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/collect-bluesky': {
+      id: '/api/public/collect-bluesky'
+      path: '/api/public/collect-bluesky'
+      fullPath: '/api/public/collect-bluesky'
+      preLoaderRoute: typeof ApiPublicCollectBlueskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/collect-reddit': {
+      id: '/api/public/collect-reddit'
+      path: '/api/public/collect-reddit'
+      fullPath: '/api/public/collect-reddit'
+      preLoaderRoute: typeof ApiPublicCollectRedditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ingest-posts': {
       id: '/api/public/ingest-posts'
       path: '/api/public/ingest-posts'
       fullPath: '/api/public/ingest-posts'
       preLoaderRoute: typeof ApiPublicIngestPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/retention': {
+      id: '/api/public/retention'
+      path: '/api/public/retention'
+      fullPath: '/api/public/retention'
+      preLoaderRoute: typeof ApiPublicRetentionRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -250,7 +310,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiPublicClassifyPostRoute: ApiPublicClassifyPostRoute,
+  ApiPublicCollectBlueskyRoute: ApiPublicCollectBlueskyRoute,
+  ApiPublicCollectRedditRoute: ApiPublicCollectRedditRoute,
   ApiPublicIngestPostsRoute: ApiPublicIngestPostsRoute,
+  ApiPublicRetentionRoute: ApiPublicRetentionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
