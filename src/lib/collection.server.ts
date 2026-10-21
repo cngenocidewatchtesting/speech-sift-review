@@ -15,7 +15,8 @@ async function checkedFetch(url: string | URL, init?: RequestInit) {
   return response.json();
 }
 async function redditToken() {
-  const client = process.env["REDDIT_CLIENT_ID"], secret = process.env["REDDIT_CLIENT_SECRET"], agent = process.env["REDDIT_USER_AGENT"];
+  const { getApiKey } = await import("./api-keys.server");
+  const [client, secret, agent] = await Promise.all([getApiKey("REDDIT_CLIENT_ID"), getApiKey("REDDIT_CLIENT_SECRET"), getApiKey("REDDIT_USER_AGENT")]);
   if (!client || !secret || !agent) throw new Error("Reddit collection needs approved API access, client ID, client secret, and an identifying user agent.");
   const result = z.object({ access_token: z.string() }).parse(await checkedFetch("https://www.reddit.com/api/v1/access_token", {
     method: "POST", headers: { Authorization: `Basic ${btoa(`${client}:${secret}`)}`, "User-Agent": agent, "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=client_credentials",

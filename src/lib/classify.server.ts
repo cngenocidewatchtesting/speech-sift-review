@@ -195,8 +195,9 @@ export async function classifyPendingPosts() {
   }
 }
 
-export function checkApiKey(request: Request): Response | null {
-  const expected = process.env["INGEST_API_KEY"];
+export async function checkApiKey(request: Request): Promise<Response | null> {
+  const { getApiKey } = await import("./api-keys.server");
+  const expected = await getApiKey("INGEST_API_KEY");
   const got = request.headers.get("x-api-key");
   if (!expected) return Response.json({ error: "Server not configured" }, { status: 500 });
   if (!got || got.length !== expected.length) return Response.json({ error: "Unauthorized" }, { status: 401 });

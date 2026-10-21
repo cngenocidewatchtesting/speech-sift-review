@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/public/ingest-posts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const denied = checkApiKey(request);
+        const denied = await checkApiKey(request);
         if (denied) return denied;
         const body = await readBoundedJson(request).catch(() => null);
         if (!Array.isArray(body) || body.length > 100) return Response.json({ error: "Body must be a JSON array of at most 100 posts" }, { status: 400 });
