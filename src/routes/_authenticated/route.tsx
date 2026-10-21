@@ -33,9 +33,9 @@ function Layout() {
   }
   return (
     <div className="min-h-screen">
-      <header className="border-b bg-card">
+      <header className="border-b-2 border-primary bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-6 py-4">
-          <span className="font-display text-lg">Counter-Speech Desk</span>
+          <span className="font-display text-lg font-semibold tracking-tight text-primary">Counter-Speech Desk</span>
           <nav className="flex flex-wrap gap-1">
             {NAV.map((n) => (
               <Link

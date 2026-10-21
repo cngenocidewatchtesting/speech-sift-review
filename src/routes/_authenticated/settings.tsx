@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { collectionQuery } from "@/lib/watchlist";
 import { settingsSchema } from "@/lib/monitoring";
 import { pageMeta } from "@/lib/page-meta";
+import { ApiKeySettings } from "@/components/ApiKeySettings";
+import { useMe } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/settings")({ head: () => pageMeta("Collection & retention", "Source collection status and rejected-post retention settings."), loader: ({ context }) => context.queryClient.ensureQueryData(collectionQuery), component: Settings });
 function Settings() {
@@ -16,6 +18,7 @@ function Settings() {
   const [settings, setSettings] = useState(data.settings);
   const [busy, setBusy] = useState(false);
   const qc = useQueryClient();
+  const me = useMe();
   async function save(e: React.FormEvent) {
     e.preventDefault(); const result = settingsSchema.safeParse(settings);
     if (!result.success) return void toast.error(result.error.issues[0]?.message ?? "Invalid settings");
@@ -34,5 +37,5 @@ function Settings() {
     <section className="space-y-4 border-y py-5"><h2 className="text-xl">Sources</h2>{(["bluesky", "reddit"] as const).map(p => { const unavailable = p === "reddit"; return <label key={p} className={`flex items-center gap-3 ${unavailable ? "opacity-60" : ""}`}><input type="checkbox" disabled={unavailable} checked={unavailable ? false : settings[`${p}_enabled`]} onChange={e => setSettings({ ...settings, [`${p}_enabled`]: e.target.checked })} /><span className="capitalize">{p}</span><span className="ml-auto text-sm text-muted-foreground">{unavailable ? "Needs approved Reddit API access, currently unavailable" : "Hourly"}</span></label>; })}</section>
     <section className="space-y-4"><h2 className="text-xl">Rejected posts</h2><label className="flex items-center gap-3"><input type="checkbox" checked={settings.retention_enabled} onChange={e => setSettings({ ...settings, retention_enabled: e.target.checked })} />Automatic deletion</label><div className="flex items-center gap-3"><Label htmlFor="days">Days after rejection</Label><Input id="days" className="w-24" type="number" min={1} max={365} value={settings.rejected_retention_days} onChange={e => setSettings({ ...settings, rejected_retention_days: Number(e.target.value) })} required /></div><p className="text-sm text-muted-foreground">Cleanup runs daily. Confirmed and escalated posts are retained.</p></section>
     <Button disabled={busy}>Save settings</Button>
-  </form><section className="space-y-3 border-t pt-5"><div className="flex items-baseline justify-between"><h2 className="text-xl">Processing status</h2><span className="text-sm text-muted-foreground">{data.pending} pending</span></div>{data.jobs.map(j => <div key={j.name} className="border-b py-3"><div className="flex justify-between"><span className="font-medium">{j.name.replace("collector-", "")}</span><span className="text-sm text-muted-foreground">{j.paused ? "Paused" : j.last_success_at ? "Ready" : "Awaiting first run"}</span></div>{j.message && <p className="mt-2 text-sm text-destructive">{j.message}</p>}<p className="mt-1 text-xs text-muted-foreground">Last successful run: {j.last_success_at ? new Date(j.last_success_at).toLocaleString() : "Never"} · {j.last_inserted} processed</p>{j.name === "classifier" && j.paused && <Button className="mt-3" variant="outline" onClick={resume}>Resume after access is restored</Button>}</div>)}{!data.jobs.length && <p className="text-sm text-muted-foreground">Awaiting first scheduled run.</p>}</section></div>;
+  </form><section className="space-y-3 border-t pt-5"><div className="flex items-baseline justify-between"><h2 className="text-xl">Processing status</h2><span className="text-sm text-muted-foreground">{data.pending} pending</span></div>{data.jobs.map(j => <div key={j.name} className="border-b py-3"><div className="flex justify-between"><span className="font-medium">{j.name.replace("collector-", "")}</span><span className="text-sm text-muted-foreground">{j.paused ? "Paused" : j.last_success_at ? "Ready" : "Awaiting first run"}</span></div>{j.message && <p className="mt-2 text-sm text-destructive">{j.message}</p>}<p className="mt-1 text-xs text-muted-foreground">Last successful run: {j.last_success_at ? new Date(j.last_success_at).toLocaleString() : "Never"} · {j.last_inserted} processed</p>{j.name === "classifier" && j.paused && <Button className="mt-3" variant="outline" onClick={resume}>Resume after access is restored</Button>}</div>)}{!data.jobs.length && <p className="text-sm text-muted-foreground">Awaiting first scheduled run.</p>}</section><ApiKeySettings isAdmin={!!me?.isAdmin} /></div>;
 }
