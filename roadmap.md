@@ -1,4 +1,8 @@
-# Collection and review expansion
+# Counter-Speech Desk replacement
+- [x] Add safe analysis storage and human-only approval.
+- [x] Replace analysis, queue, library, and settings experiences.
+- [x] Connect Bluesky classification to counter-speech drafting.
+- [x] Verify real analysis, approval, export, and safety tests.
 - [x] Add staff watchlist editing and collection/retention settings.
 - [x] Extend stored posts and classifications without breaking existing records.
 - [x] Add official Bluesky collector and hourly schedules; verified collection and Claude readback.

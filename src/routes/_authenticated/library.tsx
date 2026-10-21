@@ -1,103 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Disclaimer } from "@/components/Disclaimer";
-import { LibraryFilterBar } from "@/components/LibraryFilterBar";
-import { monitorLabel } from "@/lib/monitoring";
+import { Input } from "@/components/ui/input";
+import { counterQuery } from "@/lib/counter-data";
+import { COUNTER_CATEGORIES } from "@/lib/counter-speech";
 import { pageMeta } from "@/lib/page-meta";
-import { downloadFile, libraryCsv, platformReport } from "@/lib/reports";
-import { Download, FileText } from "lucide-react";
-import { applyFilters, emptyFilters, libraryQuery } from "@/lib/library";
-
-export const Route = createFileRoute("/_authenticated/library")({
-  head: () => pageMeta("Library", "Search confirmed candidates and export platform-specific trust-and-safety reports."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(libraryQuery),
-  component: Library,
-});
-
+import { downloadFile } from "@/lib/reports";
+import { toCsv } from "@/lib/stats";
+import { Download, ExternalLink } from "lucide-react";
+export const Route = createFileRoute("/_authenticated/library")({ head: () => pageMeta("Library", "Search hate-speech analyses by language, category, target group and severity, with CSV export."), loader: ({ context }) => context.queryClient.ensureQueryData(counterQuery), component: Library });
 function Library() {
-  const { data } = useSuspenseQuery(libraryQuery);
-  const qc = useQueryClient();
-  const [f, setF] = useState(emptyFilters);
-  const [correcting, setCorrecting] = useState<string | null>(null);
-  const [reason, setReason] = useState("");
-  const rows = applyFilters(data, f);
-
-  async function withdraw(id: string) {
-    if (!confirm("Withdraw this entry from the library?")) return;
-    const { error } = await supabase.from("library_entries").update({ status: "withdrawn" }).eq("id", id);
-    if (error) return void toast.error(error.message);
-    toast.success("Entry withdrawn");
-    qc.invalidateQueries({ queryKey: ["library"] });
-  }
-  async function requestCorrection() {
-    if (!correcting || !reason.trim() || reason.length > 4000) return;
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return void toast.error("Sign in to request a correction");
-    const { error } = await supabase.from("corrections").insert({ library_entry_id: correcting, reason: reason.trim(), requested_by: u.user.id });
-    if (error) return void toast.error(error.message);
-    toast.success("Correction requested");
-    setCorrecting(null);
-    setReason("");
-    qc.invalidateQueries({ queryKey: ["corrections"] });
-  }
-
-  return (
-    <div>
-      <h1 className="mb-4 text-3xl">Library</h1>
-      <Disclaimer />
-      <LibraryFilterBar rows={data} f={f} set={setF} />
-      <div className="mb-5 flex flex-wrap gap-2"><Button variant="outline" disabled={!rows.some(r => r.status !== "withdrawn")} onClick={() => downloadFile(libraryCsv(rows), "speech-review-library.csv", "text/csv;charset=utf-8")}><Download className="size-4" />CSV</Button>{[...new Set(rows.filter(r => r.status !== "withdrawn").map(r => r.posts?.platform).filter((p): p is string => !!p))].map(p => <Button key={p} variant="outline" onClick={() => downloadFile(platformReport(rows, p), `${p}-trust-and-safety.txt`, "text/plain;charset=utf-8")}><FileText className="size-4" />{p} report</Button>)}</div>
-      <div className="overflow-x-auto rounded-lg border bg-card">
-        <table className="w-full text-sm">
-          <thead className="bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="p-3">Post</th><th className="p-3">Category</th><th className="p-3">Target</th>
-              <th className="p-3">Sev.</th><th className="p-3">Lang</th><th className="p-3">Platform</th>
-              <th className="p-3">Confirmed</th><th className="p-3">Status</th><th className="p-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="border-t align-top">
-                <td className="max-w-sm p-3">
-                  <p className="line-clamp-2">{r.posts?.text}</p>
-                  <a href={r.posts?.post_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline">link</a>
-                </td>
-                <td className="p-3">{monitorLabel(r.reviews?.final_label, r.reviews?.final_category)}</td>
-                <td className="p-3">{r.reviews?.final_target_group ?? "—"}</td>
-                <td className="p-3">{r.reviews?.final_severity}</td>
-                <td className="p-3">{r.posts?.language}</td>
-                <td className="p-3">{r.posts?.platform}</td>
-                <td className="p-3 whitespace-nowrap">{r.reviews?.reviewed_at.slice(0, 10)}</td>
-                <td className="p-3">
-                  {r.status}
-                  {r.export_batch_id && <div className="text-xs text-muted-foreground">exported</div>}
-                </td>
-                <td className="p-3 whitespace-nowrap">
-                  <Button size="sm" variant="ghost" onClick={() => setCorrecting(r.id)}>Correct</Button>
-                  {r.status !== "withdrawn" && <Button size="sm" variant="ghost" onClick={() => withdraw(r.id)}>Withdraw</Button>}
-                </td>
-              </tr>
-            ))}
-            {!rows.length && <tr><td colSpan={9} className="p-6 text-center text-muted-foreground">No entries match.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-      <Dialog open={!!correcting} onOpenChange={(o) => !o && setCorrecting(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Request a correction</DialogTitle></DialogHeader>
-          <Textarea maxLength={4000} rows={4} placeholder="What should change and why?" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <DialogFooter>
-            <Button disabled={!reason.trim()} onClick={requestCorrection}>Submit request</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+ const { data } = useSuspenseQuery(counterQuery); const [search, setSearch] = useState(""); const [lang, setLang] = useState(""); const [cat, setCat] = useState(""); const [target, setTarget] = useState(""); const [severity, setSeverity] = useState(""); const [platform, setPlatform] = useState("");
+ const all = data.filter(r => r.is_hate_speech); const rows = all.filter(r => (!search || `${r.posts?.text} ${r.action_reason}`.toLowerCase().includes(search.toLowerCase())) && (!lang || r.language === lang) && (!cat || r.category === cat) && (!target || r.target_group === target) && (!severity || r.severity === Number(severity)) && (!platform || r.posts?.platform === platform));
+ const selectClass = "h-9 rounded-md border border-input bg-card px-2 text-sm";
+ return <div className="space-y-5"><h1 className="text-3xl">Library</h1><p className="text-sm text-muted-foreground">AI-flagged evidence, not legal determinations. Replies are AI-written; approval does not publish them.</p><div className="flex flex-wrap gap-2"><Input aria-label="Search library" placeholder="Search posts" className="w-full sm:w-64" value={search} onChange={e => setSearch(e.target.value)} /><select aria-label="Language" className={selectClass} value={lang} onChange={e => setLang(e.target.value)}><option value="">All languages</option>{[...new Set(all.map(r => r.language))].map(v => <option key={v}>{v}</option>)}</select><select aria-label="Category" className={selectClass} value={cat} onChange={e => setCat(e.target.value)}><option value="">All categories</option>{COUNTER_CATEGORIES.filter(v => v !== "none").map(v => <option key={v} value={v}>{v.replaceAll("_", " ")}</option>)}</select><select aria-label="Target group" className={selectClass} value={target} onChange={e => setTarget(e.target.value)}><option value="">All target groups</option>{[...new Set(all.map(r => r.target_group).filter((v): v is string => !!v))].map(v => <option key={v}>{v}</option>)}</select><select aria-label="Severity" className={selectClass} value={severity} onChange={e => setSeverity(e.target.value)}><option value="">All severities</option>{[1,2,3,4,5].map(v => <option key={v}>{v}</option>)}</select><select aria-label="Platform" className={selectClass} value={platform} onChange={e => setPlatform(e.target.value)}><option value="">All platforms</option>{[...new Set(all.map(r => r.posts?.platform).filter((v): v is string => !!v))].map(v => <option key={v}>{v}</option>)}</select></div><div className="flex items-center gap-4"><Button variant="outline" disabled={!rows.length} onClick={() => downloadFile(toCsv(rows.map(r => ({ post_url: r.posts?.post_url, platform: r.posts?.platform, text: r.posts?.text, language: r.language, category: r.category, target_group: r.target_group, severity: r.severity, action: r.action, reason: r.action_reason, review_status: r.status, ai_written_reply: r.final_reply ?? r.draft_reply, created_at: r.created_at }))), "counter-speech-library.csv", "text/csv;charset=utf-8")}><Download className="size-4" />Export CSV</Button><span className="text-sm text-muted-foreground">{rows.length} posts</span></div><div className="overflow-x-auto border"><table className="w-full text-left text-sm"><thead className="bg-muted text-muted-foreground"><tr>{["Post", "Category", "Target", "Severity", "Language", "Action", "Review"].map(t => <th key={t} className="p-3">{t}</th>)}</tr></thead><tbody>{rows.map(r => <tr key={r.id} className="border-t align-top"><td className="min-w-64 max-w-md p-3"><p className="line-clamp-3 break-words">{r.posts?.text}</p>{r.posts?.post_url && <a className="mt-2 inline-flex items-center gap-1 text-primary underline" href={r.posts.post_url} target="_blank" rel="noreferrer"><ExternalLink className="size-3" />Original post</a>}</td><td className="p-3">{r.category.replaceAll("_", " ")}</td><td className="p-3">{r.target_group || "—"}</td><td className="p-3">{r.severity}/5</td><td className="p-3">{r.language}</td><td className={`p-3 ${r.action === "escalate" ? "text-destructive" : ""}`}>{r.action}</td><td className="p-3">{r.status}</td></tr>)}{!rows.length && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No matching hate-speech analyses.</td></tr>}</tbody></table></div></div>;
 }

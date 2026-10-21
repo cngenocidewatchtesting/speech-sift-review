@@ -58,8 +58,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Speech Review Library" },
-      { name: "description", content: "Internal tool for reviewing flagged hate speech and genocide-related posts." },
+      { title: "Counter-Speech Desk" },
+      { name: "description", content: "Human-reviewed counter-speech and post analysis." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -1,6 +1,7 @@
 import { CATEGORIES } from "./labels";
 import { classificationSchema, MONITOR_LABELS, type MonitorClassification } from "./monitoring";
 import { createLovableAiGatewayRunIdFetch } from "./gateway-fetch";
+import { COUNTER_PROMPT, parseCounterAnalysis } from "./counter-speech";
 
 const CONTEXT_TYPES = ["original", "quote", "news_reporting", "counter_speech", "satire", "unclear"] as const;
 export const CLASSIFIER_MODEL = "anthropic/claude-sonnet-5";
@@ -63,7 +64,7 @@ Labels: incitement_to_genocide (calls to destroy a protected group in whole or p
 Quotes, news reporting, counter-speech and satire are not violations: label not_violating and set is_counter_speech_or_reporting true. Lower confidence when uncertain. Do not infer intent from watchlist matches alone.
 Return only JSON with exactly: label (one of ${MONITOR_LABELS.join(", ")}), confidence (0–1), target_group (string or null), short_reason (at most two sentences), is_counter_speech_or_reporting (boolean).`;
 
-export async function callClaude(userText: string): Promise<string> {
+export async function callClaude(userText: string, systemPrompt = MONITOR_PROMPT): Promise<string> {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("LOVABLE_API_KEY is not configured");
   const gateway = createLovableAiGatewayRunIdFetch();
@@ -77,7 +78,7 @@ export async function callClaude(userText: string): Promise<string> {
     body: JSON.stringify({
       model: CLASSIFIER_MODEL,
       max_tokens: 2000,
-      system: MONITOR_PROMPT,
+      system: systemPrompt,
       messages: [{ role: "user", content: userText }],
       stream: true,
     }),
@@ -138,14 +139,19 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
       .eq("id", postId)
       .single();
     if (error || !post) throw new Error(`post not found: ${postId}`);
-    if (post.status !== "pending") return { ok: true };
+    if (!["pending", "classified", "escalated"].includes(post.status)) return { ok: true };
+    const existing = await supabaseAdmin.from("analyses").select("id").eq("post_id", postId).maybeSingle();
+    if (existing.error) throw existing.error;
+    if (existing.data) return { ok: true };
     if (post.classification_error?.startsWith("Claude declined to classify")) return { ok: false, error: post.classification_error, status: 422 };
     const renewed = await supabaseAdmin.rpc("renew_collection_lease", { job_name: "classifier", owner_id: owner });
     if (renewed.error) throw renewed.error;
     if (!renewed.data) return { ok: false, error: "Classification paused or lease expired", status: 409 };
     const input = `PLATFORM: ${post.platform}\nLANGUAGE: ${post.language ?? "unknown"}\n\nPARENT:\n${post.parent_text ?? "(none)"}\n\nPOST:\n${post.text}`;
-    const c = parseMonitorClassification(await callClaude(input));
-    const ins = await supabaseAdmin.rpc("save_post_classification", { p_id: post.id, model_id: CLASSIFIER_MODEL, result: c });
+    const analysis = parseCounterAnalysis(await callClaude(input, COUNTER_PROMPT));
+    const stored = await supabaseAdmin.from("analyses").upsert({ post_id: post.id, ...analysis }, { onConflict: "post_id", ignoreDuplicates: true });
+    if (stored.error) throw stored.error;
+    const ins = await supabaseAdmin.from("posts").update({ status: "classified", classification_error: null }).eq("id", post.id);
     if (ins.error) throw ins.error;
     return { ok: true };
   } catch (e) {

@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Speech Review Library
-- All data access is client-side via the generated browser client; RLS (has_role/is_staff) is the security boundary, so every table policy must require a role.
+- Ordinary data access uses the generated browser client and role-required RLS; authenticated analysis server functions validate staff roles before privileged AI work.
 - Library entries are created only by the `review_to_library` DB trigger on confirm reviews; never insert them from the app.
 - Signup trigger gives every new user `reviewer`; the first user ever also gets `admin`.
 - External ingestion and single-post classification use TanStack public server routes guarded by INGEST_API_KEY; scheduled collectors, classification and retention use the generated managed cron authenticator, never Edge Functions.
@@ -19,3 +19,4 @@
 - Monitoring labels are authoritative in new review, report and statistics views; legacy enum categories remain compatibility fields so historic entries keep working.
 - Scheduled collection rotates a bounded phrase batch, and all classification entry points share a durable database lease and pause state to prevent overlapping AI calls and denied-job replay.
 - Rejected-post retention is a bounded database cleanup function called daily; confirmed-library references are excluded and dependent classifications/reviews are removed before eligible posts.
+- Counter-speech analyses use a separate additive table to preserve historical evidence; database validation blocks non-reply drafts and requires a reviewer for approval. No publishing endpoint exists.

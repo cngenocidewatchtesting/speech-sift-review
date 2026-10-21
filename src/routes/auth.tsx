@@ -12,10 +12,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Sign in — Speech Review Library" },
-      { name: "description", content: "Sign in to the Speech Review Library." },
-      { property: "og:title", content: "Sign in — Speech Review Library" },
-      { property: "og:description", content: "Sign in to the Speech Review Library." },
+      { title: "Sign in — Counter-Speech Desk" },
+      { name: "description", content: "Sign in to the Counter-Speech Desk." },
+      { property: "og:title", content: "Sign in — Counter-Speech Desk" },
+      { property: "og:description", content: "Sign in to the Counter-Speech Desk." },
     ],
   }),
   component: AuthPage,
@@ -42,7 +42,7 @@ function AuthPage() {
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
-    nav({ to: "/queue" });
+    nav({ to: "/analyze" });
   }
 
   async function submit(e: React.FormEvent) {
@@ -52,7 +52,7 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return void toast.error(error.message);
-      nav({ to: "/queue" });
+      nav({ to: "/analyze" });
     } else {
       const { error } = await supabase.auth.signUp({
         email,
@@ -70,7 +70,7 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-5 rounded-lg border bg-card p-8">
         <div>
-          <h1 className="text-2xl">Speech Review Library</h1>
+          <h1 className="text-2xl">Counter-Speech Desk</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "in" ? "Sign in to continue." : "Create a reviewer account."}
           </p>

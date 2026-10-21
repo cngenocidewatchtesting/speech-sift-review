@@ -67,6 +67,77 @@ export type Database = {
           },
         ]
       }
+      analyses: {
+        Row: {
+          action: string
+          action_reason: string
+          category: string
+          context_note: string
+          created_at: string
+          draft_reply: string | null
+          final_reply: string | null
+          id: string
+          is_hate_speech: boolean
+          language: string
+          post_id: string
+          reply_strategy: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_note: string | null
+          severity: number
+          status: string
+          target_group: string | null
+        }
+        Insert: {
+          action: string
+          action_reason: string
+          category: string
+          context_note: string
+          created_at?: string
+          draft_reply?: string | null
+          final_reply?: string | null
+          id?: string
+          is_hate_speech: boolean
+          language: string
+          post_id: string
+          reply_strategy?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          severity: number
+          status?: string
+          target_group?: string | null
+        }
+        Update: {
+          action?: string
+          action_reason?: string
+          category?: string
+          context_note?: string
+          created_at?: string
+          draft_reply?: string | null
+          final_reply?: string | null
+          id?: string
+          is_hate_speech?: boolean
+          language?: string
+          post_id?: string
+          reply_strategy?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_note?: string | null
+          severity?: number
+          status?: string
+          target_group?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analyses_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_jobs: {
         Row: {
           cursor: number
