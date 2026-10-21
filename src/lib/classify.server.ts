@@ -134,11 +134,12 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
     if (pause.data?.paused) return { ok: false, error: pause.data.message ?? "Classification is paused", status: 403, paused: true };
     const { data: post, error } = await supabaseAdmin
       .from("posts")
-      .select("id, text, parent_text, language, platform, status")
+      .select("id, text, parent_text, language, platform, status, classification_error")
       .eq("id", postId)
       .single();
     if (error || !post) throw new Error(`post not found: ${postId}`);
     if (post.status !== "pending") return { ok: true };
+    if (post.classification_error?.startsWith("Claude declined to classify")) return { ok: false, error: post.classification_error, status: 422 };
     const renewed = await supabaseAdmin.rpc("renew_collection_lease", { job_name: "classifier", owner_id: owner });
     if (renewed.error) throw renewed.error;
     if (!renewed.data) return { ok: false, error: "Classification paused or lease expired", status: 409 };
@@ -172,7 +173,7 @@ export async function classifyPendingPosts() {
   if (!lease.data) return { skipped: true, classified: 0 };
   let classified = 0;
   try {
-    const posts = await db.from("posts").select("id").eq("status", "pending").order("collected_at").limit(3);
+    const posts = await db.from("posts").select("id").eq("status", "pending").or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(3);
     if (posts.error) throw posts.error;
     for (const post of posts.data) {
       const result = await classifyPost(post.id, owner);
