@@ -139,7 +139,10 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
       .eq("id", postId)
       .single();
     if (error || !post) throw new Error(`post not found: ${postId}`);
-    if (post.status !== "pending") return { ok: true };
+    if (!["pending", "classified", "escalated"].includes(post.status)) return { ok: true };
+    const existing = await supabaseAdmin.from("analyses").select("id").eq("post_id", postId).maybeSingle();
+    if (existing.error) throw existing.error;
+    if (existing.data) return { ok: true };
     if (post.classification_error?.startsWith("Claude declined to classify")) return { ok: false, error: post.classification_error, status: 422 };
     const renewed = await supabaseAdmin.rpc("renew_collection_lease", { job_name: "classifier", owner_id: owner });
     if (renewed.error) throw renewed.error;
@@ -148,8 +151,7 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
     const analysis = parseCounterAnalysis(await callClaude(input, COUNTER_PROMPT));
     const stored = await supabaseAdmin.from("analyses").upsert({ post_id: post.id, ...analysis }, { onConflict: "post_id", ignoreDuplicates: true });
     if (stored.error) throw stored.error;
-    const c: MonitorClassification = { label: !analysis.is_hate_speech ? "not_violating" : analysis.category === "incitement" ? "incitement_to_genocide" : analysis.category === "genocide_support" ? "genocide_support" : analysis.category === "dehumanizing" ? "dehumanization" : "hate_speech", confidence: 0.7, target_group: analysis.target_group, short_reason: analysis.action_reason, is_counter_speech_or_reporting: !analysis.is_hate_speech };
-    const ins = await supabaseAdmin.rpc("save_post_classification", { p_id: post.id, model_id: CLASSIFIER_MODEL, result: c });
+    const ins = await supabaseAdmin.from("posts").update({ status: "classified", classification_error: null }).eq("id", post.id);
     if (ins.error) throw ins.error;
     return { ok: true };
   } catch (e) {
