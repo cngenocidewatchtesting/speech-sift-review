@@ -10,4 +10,4 @@
 - [x] Classify pending posts with Claude and persistent failure controls.
 - [x] Add escalation, matched phrases, and context to review queue; verified on a collected post.
 - [x] Add library CSV and per-platform trust-and-safety reports; verified downloads.
-- [x] Schedule 30-day rejected-post deletion; verified expired rejected evidence deletion.
+- [x] Schedule 30-day rejected-post deletion; verified expired rejected evidence deletion.- [x] Clear AI backlog, re-analyze old posts, batch 10/hour; verified approve/reject/library/CSV.
