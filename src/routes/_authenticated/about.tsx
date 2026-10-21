@@ -52,6 +52,10 @@ const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/wat
     "API keys: boxes for the incoming-posts key (lets outside tools send posts in) and Reddit keys. Saved keys are never shown again. Only admins can change them.",
     "Reply safeguards: human approval is always required and automatic posting is disabled. This cannot be turned off.",
   ] },
+  { title: "Automation (planned)", to: "/settings", body: [
+    "Settings has an Automation section reserved for later: one-click posting of approved replies, scheduled trust-and-safety reports, faster analysis of new posts, and alerts for escalations.",
+    "These options are shown but switched off until they are built. Even then, every reply still needs a person to approve it before it is sent.",
+  ] },
   { title: "Automatic schedule", body: [
     "Every hour: search Bluesky for watchlist phrases, then have Claude analyze up to 10 waiting posts.",
     "Every day: delete rejected posts older than the retention period.",
