@@ -18,6 +18,7 @@ const NAV = [
   { to: "/queue", label: "Review queue" },
   { to: "/library", label: "Library" },
   { to: "/watchlist", label: "Watchlist" },
+  { to: "/import-words", label: "Import words" },
   { to: "/settings", label: "Settings" },
 ] as const;
 
