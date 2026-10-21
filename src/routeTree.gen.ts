@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAnalyzeRouteImport } from './routes/_authenticated/analyze'
 import { Route as AuthenticatedCorrectionsRouteImport } from './routes/_authenticated/corrections'
 import { Route as AuthenticatedExportRouteImport } from './routes/_authenticated/export'
+import { Route as AuthenticatedImportWordsRouteImport } from './routes/_authenticated/import-words'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -57,6 +58,12 @@ const AuthenticatedExportRoute = AuthenticatedExportRouteImport.update({
   path: '/export',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedImportWordsRoute =
+  AuthenticatedImportWordsRouteImport.update({
+    id: '/import-words',
+    path: '/import-words',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
   id: '/library',
   path: '/library',
@@ -120,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/analyze': typeof AuthenticatedAnalyzeRoute
   '/corrections': typeof AuthenticatedCorrectionsRoute
   '/export': typeof AuthenticatedExportRoute
+  '/import-words': typeof AuthenticatedImportWordsRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -138,6 +146,7 @@ export interface FileRoutesByTo {
   '/analyze': typeof AuthenticatedAnalyzeRoute
   '/corrections': typeof AuthenticatedCorrectionsRoute
   '/export': typeof AuthenticatedExportRoute
+  '/import-words': typeof AuthenticatedImportWordsRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -158,6 +167,7 @@ export interface FileRoutesById {
   '/_authenticated/analyze': typeof AuthenticatedAnalyzeRoute
   '/_authenticated/corrections': typeof AuthenticatedCorrectionsRoute
   '/_authenticated/export': typeof AuthenticatedExportRoute
+  '/_authenticated/import-words': typeof AuthenticatedImportWordsRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/analyze'
     | '/corrections'
     | '/export'
+    | '/import-words'
     | '/library'
     | '/queue'
     | '/settings'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/analyze'
     | '/corrections'
     | '/export'
+    | '/import-words'
     | '/library'
     | '/queue'
     | '/settings'
@@ -215,6 +227,7 @@ export interface FileRouteTypes {
     | '/_authenticated/analyze'
     | '/_authenticated/corrections'
     | '/_authenticated/export'
+    | '/_authenticated/import-words'
     | '/_authenticated/library'
     | '/_authenticated/queue'
     | '/_authenticated/settings'
@@ -282,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/export'
       fullPath: '/export'
       preLoaderRoute: typeof AuthenticatedExportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/import-words': {
+      id: '/_authenticated/import-words'
+      path: '/import-words'
+      fullPath: '/import-words'
+      preLoaderRoute: typeof AuthenticatedImportWordsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/library': {
@@ -368,6 +388,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalyzeRoute: typeof AuthenticatedAnalyzeRoute
   AuthenticatedCorrectionsRoute: typeof AuthenticatedCorrectionsRoute
   AuthenticatedExportRoute: typeof AuthenticatedExportRoute
+  AuthenticatedImportWordsRoute: typeof AuthenticatedImportWordsRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -379,6 +400,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalyzeRoute: AuthenticatedAnalyzeRoute,
   AuthenticatedCorrectionsRoute: AuthenticatedCorrectionsRoute,
   AuthenticatedExportRoute: AuthenticatedExportRoute,
+  AuthenticatedImportWordsRoute: AuthenticatedImportWordsRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedQueueRoute: AuthenticatedQueueRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
