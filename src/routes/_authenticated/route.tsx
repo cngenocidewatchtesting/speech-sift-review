@@ -20,6 +20,7 @@ const NAV = [
   { to: "/watchlist", label: "Watchlist" },
   { to: "/import-words", label: "Import words" },
   { to: "/settings", label: "Settings" },
+  { to: "/about", label: "About" },
 ] as const;
 
 function Layout() {
