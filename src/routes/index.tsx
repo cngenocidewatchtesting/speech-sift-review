@@ -7,14 +7,14 @@ export const Route = createFileRoute("/")({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Speech Review Library" },
-      { name: "description", content: "Internal review tool for flagged posts." },
-      { property: "og:title", content: "Speech Review Library" },
-      { property: "og:description", content: "Internal review tool for flagged posts." },
+      { title: "Counter-Speech Desk" },
+      { name: "description", content: "Human-reviewed counter-speech and post analysis." },
+      { property: "og:title", content: "Counter-Speech Desk" },
+      { property: "og:description", content: "Human-reviewed counter-speech and post analysis." },
     ],
   }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    throw redirect({ to: data.user ? "/queue" : "/auth" });
+    throw redirect({ to: data.user ? "/analyze" : "/auth" });
   },
 });

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAnalyzeRouteImport } from './routes/_authenticated/analyze'
 import { Route as AuthenticatedCorrectionsRouteImport } from './routes/_authenticated/corrections'
 import { Route as AuthenticatedExportRouteImport } from './routes/_authenticated/export'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
@@ -39,6 +40,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAnalyzeRoute = AuthenticatedAnalyzeRouteImport.update({
+  id: '/analyze',
+  path: '/analyze',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCorrectionsRoute =
   AuthenticatedCorrectionsRouteImport.update({
@@ -111,6 +117,7 @@ const ApiPublicRetentionRoute = ApiPublicRetentionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/analyze': typeof AuthenticatedAnalyzeRoute
   '/corrections': typeof AuthenticatedCorrectionsRoute
   '/export': typeof AuthenticatedExportRoute
   '/library': typeof AuthenticatedLibraryRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/analyze': typeof AuthenticatedAnalyzeRoute
   '/corrections': typeof AuthenticatedCorrectionsRoute
   '/export': typeof AuthenticatedExportRoute
   '/library': typeof AuthenticatedLibraryRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/analyze': typeof AuthenticatedAnalyzeRoute
   '/_authenticated/corrections': typeof AuthenticatedCorrectionsRoute
   '/_authenticated/export': typeof AuthenticatedExportRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/analyze'
     | '/corrections'
     | '/export'
     | '/library'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/analyze'
     | '/corrections'
     | '/export'
     | '/library'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/analyze'
     | '/_authenticated/corrections'
     | '/_authenticated/export'
     | '/_authenticated/library'
@@ -250,6 +262,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/analyze': {
+      id: '/_authenticated/analyze'
+      path: '/analyze'
+      fullPath: '/analyze'
+      preLoaderRoute: typeof AuthenticatedAnalyzeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/corrections': {
       id: '/_authenticated/corrections'
@@ -346,6 +365,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAnalyzeRoute: typeof AuthenticatedAnalyzeRoute
   AuthenticatedCorrectionsRoute: typeof AuthenticatedCorrectionsRoute
   AuthenticatedExportRoute: typeof AuthenticatedExportRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
@@ -356,6 +376,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAnalyzeRoute: AuthenticatedAnalyzeRoute,
   AuthenticatedCorrectionsRoute: AuthenticatedCorrectionsRoute,
   AuthenticatedExportRoute: AuthenticatedExportRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
