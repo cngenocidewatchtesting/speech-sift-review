@@ -70,7 +70,7 @@ export async function collectSource(platform: "bluesky" | "reddit") {
             const parentResult = blueResponse.parse(await checkedFetch(parentUrl));
             parent = parentResult.posts[0]?.record.text ?? null;
           }
-          rows.push({ platform, external_id: post.uri, post_url: `https://bsky.app/profile/${encodeURIComponent(post.author.did)}/post/${encodeURIComponent(rkey)}`, author_handle_hash: await hashAuthor(post.author.did), text: post.record.text, parent_text: parent, language, posted_at: post.record.createdAt, matched_phrases: matched, status: "pending" });
+          rows.push({ platform, external_id: post.uri, post_url: `https://bsky.app/profile/${post.author.did}/post/${encodeURIComponent(rkey)}`, author_handle_hash: await hashAuthor(post.author.did), text: post.record.text, parent_text: parent, language, posted_at: post.record.createdAt, matched_phrases: matched, status: "pending" });
         }
       } else if (reddit) {
         const url = new URL("https://oauth.reddit.com/search");
