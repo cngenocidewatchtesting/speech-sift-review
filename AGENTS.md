@@ -13,6 +13,9 @@
 - All data access is client-side via the generated browser client; RLS (has_role/is_staff) is the security boundary, so every table policy must require a role.
 - Library entries are created only by the `review_to_library` DB trigger on confirm reviews; never insert them from the app.
 - Signup trigger gives every new user `reviewer`; the first user ever also gets `admin`.
-- Ingestion/classification live as TanStack server routes under /api/public/* (not Edge Functions), guarded by the x-api-key == INGEST_API_KEY check in src/lib/classify.server.ts.
+- External ingestion and single-post classification use TanStack public server routes guarded by INGEST_API_KEY; scheduled collectors, classification and retention use the generated managed cron authenticator, never Edge Functions.
 - Claude is called via the Lovable AI Gateway /v1/messages with LOVABLE_API_KEY (no Anthropic key); classification failures are logged and leave the post unclassified.
 - Access-code login: server fn in src/lib/pin-login.functions.ts signs into one shared reviewer account (password in SHARED_REVIEWER_PASSWORD secret) and returns a session; the code is never a real account password.
+- Monitoring labels are authoritative in new review, report and statistics views; legacy enum categories remain compatibility fields so historic entries keep working.
+- Scheduled collection rotates a bounded phrase batch, and all classification entry points share a durable database lease and pause state to prevent overlapping AI calls and denied-job replay.
+- Rejected-post retention is a bounded database cleanup function called daily; confirmed-library references are excluded and dependent classifications/reviews are removed before eligible posts.

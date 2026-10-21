@@ -47,6 +47,9 @@ export async function collectSource(platform: "bluesky" | "reddit") {
     const reddit = platform === "reddit" ? await redditToken() : null;
     const collected = new Map<string, TablesInsert<"posts">>();
     for (const phrase of selected) {
+      const renewed = await db.rpc("renew_collection_lease", { job_name: job, owner_id: owner });
+      if (renewed.error) throw renewed.error;
+      if (!renewed.data) throw new Error("Collection lease expired");
       const rows: TablesInsert<"posts">[] = [];
       if (platform === "bluesky") {
         const url = new URL("https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts");

@@ -120,8 +120,14 @@ export function parseMonitorClassification(raw: string): MonitorClassification {
   return classificationSchema.parse(JSON.parse(cleaned));
 }
 
-export async function classifyPost(postId: string): Promise<{ ok: boolean; error?: string; status?: number; paused?: boolean }> {
+export async function classifyPost(postId: string, leaseOwner?: string): Promise<{ ok: boolean; error?: string; status?: number; paused?: boolean }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const owner = leaseOwner ?? crypto.randomUUID();
+  if (!leaseOwner) {
+    const lease = await supabaseAdmin.rpc("acquire_collection_lease", { job_name: "classifier", owner_id: owner });
+    if (lease.error) throw lease.error;
+    if (!lease.data) return { ok: false, error: "Classification is paused or already running", status: 409 };
+  }
   try {
     const pause = await supabaseAdmin.from("collection_jobs").select("paused,message").eq("name", "classifier").maybeSingle();
     if (pause.error) throw pause.error;
@@ -133,6 +139,9 @@ export async function classifyPost(postId: string): Promise<{ ok: boolean; error
       .single();
     if (error || !post) throw new Error(`post not found: ${postId}`);
     if (post.status !== "pending") return { ok: true };
+    const renewed = await supabaseAdmin.rpc("renew_collection_lease", { job_name: "classifier", owner_id: owner });
+    if (renewed.error) throw renewed.error;
+    if (!renewed.data) return { ok: false, error: "Classification paused or lease expired", status: 409 };
     const input = `PLATFORM: ${post.platform}\nLANGUAGE: ${post.language ?? "unknown"}\n\nPARENT:\n${post.parent_text ?? "(none)"}\n\nPOST:\n${post.text}`;
     const c = parseMonitorClassification(await callClaude(input));
     const ins = await supabaseAdmin.rpc("save_post_classification", { p_id: post.id, model_id: CLASSIFIER_MODEL, result: c });
@@ -146,7 +155,12 @@ export async function classifyPost(postId: string): Promise<{ ok: boolean; error
       const saved = await supabaseAdmin.from("collection_jobs").upsert({ name: "classifier", paused: true, pause_kind: e.pauseKind, message: msg });
       if (saved.error) throw saved.error;
     }
+    if (e instanceof ClassificationError && !e.pauseKind) {
+      await supabaseAdmin.from("collection_jobs").update({ message: msg }).eq("name", "classifier");
+    }
     return { ok: false, error: msg, status: e instanceof ClassificationError ? e.status : 502, paused: e instanceof ClassificationError && !!e.pauseKind };
+  } finally {
+    if (!leaseOwner) await supabaseAdmin.from("collection_jobs").update({ lease_until: null, lease_owner: null }).eq("name", "classifier").eq("lease_owner", owner);
   }
 }
 
@@ -161,7 +175,7 @@ export async function classifyPendingPosts() {
     const posts = await db.from("posts").select("id").eq("status", "pending").order("collected_at").limit(3);
     if (posts.error) throw posts.error;
     for (const post of posts.data) {
-      const result = await classifyPost(post.id);
+      const result = await classifyPost(post.id, owner);
       if (!result.ok) return { classified, error: result.error, status: result.status };
       classified++;
     }
