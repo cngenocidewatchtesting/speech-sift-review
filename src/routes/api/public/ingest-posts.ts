@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { checkApiKey, classifyPost } from "@/lib/classify.server";
+import { z } from "zod";
+import { hashAuthor } from "@/lib/collection.server";
+import { readBoundedJson } from "@/lib/read-json.server";
 
 type InPost = {
   platform: string;
@@ -13,34 +16,31 @@ type InPost = {
   archive_url?: string | null;
 };
 
-async function sha256(s: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s.trim().toLowerCase()));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export const Route = createFileRoute("/api/public/ingest-posts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const denied = checkApiKey(request);
         if (denied) return denied;
-        const body = await request.json().catch(() => null);
-        if (!Array.isArray(body)) return Response.json({ error: "Body must be a JSON array of posts" }, { status: 400 });
+        const body = await readBoundedJson(request).catch(() => null);
+        if (!Array.isArray(body) || body.length > 100) return Response.json({ error: "Body must be a JSON array of at most 100 posts" }, { status: 400 });
 
         const invalid: number[] = [];
         const rows = [];
         for (const [i, p] of (body as InPost[]).entries()) {
-          if (!p || !p.platform || !p.post_url || !p.external_id || !p.text) { invalid.push(i); continue; }
+          const parsed = z.object({ platform: z.string().trim().min(1).max(50), post_url: z.string().url().max(2000).regex(/^https:\/\//), external_id: z.string().min(1).max(1000), author_handle: z.string().max(300).nullish(), text: z.string().min(1).max(50000), language: z.string().max(35).nullish(), posted_at: z.string().datetime({ offset: true }).nullish(), parent_text: z.string().max(50000).nullish(), archive_url: z.string().url().max(2000).regex(/^https:\/\//).nullish() }).safeParse(p);
+          if (!parsed.success) { invalid.push(i); continue; }
+          const validated = parsed.data;
           rows.push({
-            platform: String(p.platform),
-            post_url: String(p.post_url),
-            external_id: String(p.external_id),
-            author_handle_hash: p.author_handle ? await sha256(String(p.author_handle)) : null,
-            text: String(p.text),
-            language: p.language ?? null,
-            posted_at: p.posted_at ?? null,
-            parent_text: p.parent_text ?? null,
-            archive_url: p.archive_url ?? null,
+            platform: validated.platform,
+            post_url: validated.post_url,
+            external_id: validated.external_id,
+            author_handle_hash: validated.author_handle ? await hashAuthor(validated.author_handle) : null,
+            text: validated.text,
+            language: validated.language ?? null,
+            posted_at: validated.posted_at ?? null,
+            parent_text: validated.parent_text ?? null,
+            archive_url: validated.archive_url ?? null,
           });
         }
 
@@ -59,7 +59,11 @@ export const Route = createFileRoute("/api/public/ingest-posts")({
         }
 
         const results = [];
-        for (const r of inserted) results.push({ post_id: r.id, ...(await classifyPost(r.id)) });
+        for (const r of inserted.slice(0, 3)) {
+          const result = await classifyPost(r.id);
+          results.push({ post_id: r.id, ...result });
+          if (!result.ok) break;
+        }
 
         return Response.json({
           received: body.length,

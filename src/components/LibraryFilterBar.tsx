@@ -1,5 +1,5 @@
 import { Input } from "@/components/ui/input";
-import { CATEGORIES, CATEGORY_LABEL } from "@/lib/labels";
+import { MONITOR_LABELS, MONITOR_LABEL } from "@/lib/monitoring";
 import { distinct, type LibraryFilters, type LibraryRow } from "@/lib/library";
 
 const sel = "h-9 rounded-md border border-input bg-card px-2 text-sm";
@@ -13,7 +13,7 @@ export function LibraryFilterBar({
       {showSearch && <Input placeholder="Search text, URL, rationale…" className="w-64" value={f.q} onChange={up("q")} />}
       <select className={sel} value={f.category} onChange={up("category")}>
         <option value="">All categories</option>
-        {CATEGORIES.filter((c) => c !== "none").map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
+        {MONITOR_LABELS.filter((c) => c !== "not_violating").map((c) => <option key={c} value={c}>{MONITOR_LABEL[c]}</option>)}
       </select>
       <select className={sel} value={f.target} onChange={up("target")}>
         <option value="">All target groups</option>

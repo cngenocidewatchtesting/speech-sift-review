@@ -10,6 +10,8 @@ import { pinLogin } from "@/lib/pin-login.functions";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Sign in — Speech Review Library" },
       { name: "description", content: "Sign in to the Speech Review Library." },
       { property: "og:title", content: "Sign in — Speech Review Library" },

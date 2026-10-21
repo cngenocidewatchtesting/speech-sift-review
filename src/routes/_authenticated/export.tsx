@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -8,9 +9,10 @@ import { Disclaimer } from "@/components/Disclaimer";
 import { LibraryFilterBar } from "@/components/LibraryFilterBar";
 import { applyFilters, emptyFilters, libraryQuery } from "@/lib/library";
 import { toCsv } from "@/lib/stats";
+import { exportRows } from "@/lib/reports";
 
 export const Route = createFileRoute("/_authenticated/export")({
-  head: () => ({ meta: [{ title: "Export — Speech Review Library" }] }),
+  head: () => pageMeta("Export", "Export reviewed candidates as CSV or JSON without reviewer identities."),
   loader: ({ context }) => context.queryClient.ensureQueryData(libraryQuery),
   component: ExportPage,
 });
@@ -36,16 +38,7 @@ function ExportPage() {
 
   async function prepare() {
     const batch = `batch-${new Date().toISOString().replace(/[:.]/g, "-")}`;
-    const out = rows.map((r) => ({
-      post_url: r.posts!.post_url,
-      archive_url: r.posts!.archive_url ?? "",
-      platform: r.posts!.platform,
-      category: r.reviews!.final_category,
-      target_group: r.reviews!.final_target_group ?? "",
-      severity: r.reviews!.final_severity,
-      confirmed_date: r.reviews!.reviewed_at.slice(0, 10),
-      reviewer_rationale: r.reviews!.notes,
-    }));
+    const out = exportRows(rows);
     const { error } = await supabase
       .from("library_entries")
       .update({ export_batch_id: batch, exported_at: new Date().toISOString() })

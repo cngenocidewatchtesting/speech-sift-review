@@ -24,6 +24,9 @@ describe("agreement", () => {
 });
 
 describe("csv", () => {
+  it("neutralizes spreadsheet formulas", () => {
+    expect(toCsv([{ a: "=1+1" }, { a: "+1" }, { a: "@command" }])).toBe("a\n'=1+1\n'+1\n'@command");
+  });
   it("escapes commas and quotes", () => {
     expect(toCsv([{ a: 'x,"y"' }])).toBe('a\n"x,""y"""');
   });

@@ -34,7 +34,7 @@ export function applyFilters(rows: LibraryRow[], f: LibraryFilters) {
     const p = r.posts, v = r.reviews;
     if (!p || !v) return false;
     if (f.status && r.status !== f.status) return false;
-    if (f.category && v.final_category !== f.category) return false;
+    if (f.category && (v.final_label ?? v.final_category) !== f.category) return false;
     if (f.target && (v.final_target_group ?? "") !== f.target) return false;
     if (f.language && p.language !== f.language) return false;
     if (f.platform && p.platform !== f.platform) return false;

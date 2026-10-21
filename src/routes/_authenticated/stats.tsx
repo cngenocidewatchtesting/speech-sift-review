@@ -1,13 +1,14 @@
+import { pageMeta } from "@/lib/page-meta";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { CATEGORY_LABEL, type Category } from "@/lib/labels";
+import { monitorLabel } from "@/lib/monitoring";
 import { agreementBy, countBy } from "@/lib/stats";
 
 const statsQuery = queryOptions({
   queryKey: ["stats"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("reviews").select("*, posts(language, platform, ai_classifications(category, target_group, created_at))");
+    const { data, error } = await supabase.from("reviews").select("*, posts(language, platform, ai_classifications(category, label, target_group, created_at))");
     if (error) throw error;
     return data.flatMap((r) => {
       const ai = [...(r.posts?.ai_classifications ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
@@ -16,6 +17,8 @@ const statsQuery = queryOptions({
         decision: r.decision,
         finalCategory: r.final_category,
         aiCategory: ai.category,
+        aiLabel: ai.label,
+        finalLabel: r.final_label,
         target: r.final_target_group ?? ai.target_group ?? "",
         language: r.posts?.language ?? "",
         platform: r.posts?.platform ?? "",
@@ -25,7 +28,7 @@ const statsQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/stats")({
-  head: () => ({ meta: [{ title: "Stats — Speech Review Library" }] }),
+  head: () => pageMeta("Stats", "Review category counts and agreement between Claude and human reviewers."),
   loader: ({ context }) => context.queryClient.ensureQueryData(statsQuery),
   component: Stats,
 });
@@ -76,7 +79,7 @@ function Stats() {
         <p className="mt-1 text-sm text-muted-foreground">{data.length} reviews · {confirmed.length} confirmed</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        <Bars title="Confirmed by category" rows={countBy(confirmed, (d) => (d.finalCategory ? CATEGORY_LABEL[d.finalCategory as Category] : ""))} />
+        <Bars title="Confirmed by category" rows={countBy(confirmed, (d) => monitorLabel(d.finalLabel, d.finalCategory))} />
         <Bars title="Confirmed by language" rows={countBy(confirmed, (d) => d.language)} />
         <Bars title="Confirmed by platform" rows={countBy(confirmed, (d) => d.platform)} />
       </div>

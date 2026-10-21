@@ -4,6 +4,8 @@ export type AgreementInput = {
   aiCategory: Category;
   decision: "confirm" | "reject" | "unsure";
   finalCategory: Category | null;
+  aiLabel?: string | null;
+  finalLabel?: string | null;
 };
 
 /**
@@ -12,8 +14,8 @@ export type AgreementInput = {
  */
 export function agrees(r: AgreementInput): boolean | null {
   if (r.decision === "unsure") return null;
-  if (r.decision === "confirm") return r.finalCategory === r.aiCategory;
-  return r.aiCategory === "none";
+  if (r.decision === "confirm") return r.aiLabel && r.finalLabel ? r.aiLabel === r.finalLabel : r.finalCategory === r.aiCategory;
+  return r.aiLabel ? r.aiLabel === "not_violating" : r.aiCategory === "none";
 }
 
 export function agreementBy<T extends AgreementInput>(rows: T[], key: (r: T) => string) {
@@ -40,9 +42,12 @@ export function countBy<T>(rows: T[], key: (r: T) => string) {
 
 export function toCsv(rows: Record<string, unknown>[]) {
   if (!rows.length) return "";
-  const cols = Object.keys(rows[0]!);
+  const first = rows[0];
+  if (!first) return "";
+  const cols = Object.keys(first);
   const esc = (v: unknown) => {
-    const s = v == null ? "" : String(v);
+    const raw = v == null ? "" : String(v);
+    const s = /^[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");

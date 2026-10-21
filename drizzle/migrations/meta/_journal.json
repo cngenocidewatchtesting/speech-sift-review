@@ -8,6 +8,20 @@
       "when": 1792402589667,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792567652354,
+      "tag": "0001_watchlist_collection_review_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792567986433,
+      "tag": "0002_harden_collection_locks_validation",
+      "breakpoints": true
     }
   ]
 }
