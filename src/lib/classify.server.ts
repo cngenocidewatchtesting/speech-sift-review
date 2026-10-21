@@ -179,9 +179,10 @@ export async function classifyPendingPosts() {
   if (!lease.data) return { skipped: true, classified: 0 };
   let classified = 0;
   try {
-    const posts = await db.from("posts").select("id").eq("status", "pending").or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(3);
+    const posts = await db.from("posts").select("id, analyses(id)").in("status", ["pending", "classified", "escalated"]).or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(200);
     if (posts.error) throw posts.error;
-    for (const post of posts.data) {
+    const todo = posts.data.filter((p) => !p.analyses).slice(0, 10);
+    for (const post of todo) {
       const result = await classifyPost(post.id, owner);
       if (!result.ok) return { classified, error: result.error, status: result.status };
       classified++;
