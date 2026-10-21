@@ -17,6 +17,7 @@ import { Route as AuthenticatedExportRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as ApiPublicClassifyPendingRouteImport } from './routes/api/public/classify-pending'
 import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/classify-post'
 import { Route as ApiPublicCollectBlueskyRouteImport } from './routes/api/public/collect-bluesky'
 import { Route as ApiPublicCollectRedditRouteImport } from './routes/api/public/collect-reddit'
@@ -63,6 +64,12 @@ const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicClassifyPendingRoute =
+  ApiPublicClassifyPendingRouteImport.update({
+    id: '/api/public/classify-pending',
+    path: '/api/public/classify-pending',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicClassifyPostRoute = ApiPublicClassifyPostRouteImport.update({
   id: '/api/public/classify-post',
   path: '/api/public/classify-post',
@@ -97,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
@@ -111,6 +119,7 @@ export interface FileRoutesByTo {
   '/library': typeof AuthenticatedLibraryRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
@@ -127,6 +136,7 @@ export interface FileRoutesById {
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
@@ -143,6 +153,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/queue'
     | '/stats'
+    | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/queue'
     | '/stats'
+    | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
@@ -172,6 +184,7 @@ export interface FileRouteTypes {
     | '/_authenticated/library'
     | '/_authenticated/queue'
     | '/_authenticated/stats'
+    | '/api/public/classify-pending'
     | '/api/public/classify-post'
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
@@ -183,6 +196,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicClassifyPendingRoute: typeof ApiPublicClassifyPendingRoute
   ApiPublicClassifyPostRoute: typeof ApiPublicClassifyPostRoute
   ApiPublicCollectBlueskyRoute: typeof ApiPublicCollectBlueskyRoute
   ApiPublicCollectRedditRoute: typeof ApiPublicCollectRedditRoute
@@ -248,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/classify-pending': {
+      id: '/api/public/classify-pending'
+      path: '/api/public/classify-pending'
+      fullPath: '/api/public/classify-pending'
+      preLoaderRoute: typeof ApiPublicClassifyPendingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/classify-post': {
       id: '/api/public/classify-post'
       path: '/api/public/classify-post'
@@ -309,6 +330,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicClassifyPendingRoute: ApiPublicClassifyPendingRoute,
   ApiPublicClassifyPostRoute: ApiPublicClassifyPostRoute,
   ApiPublicCollectBlueskyRoute: ApiPublicCollectBlueskyRoute,
   ApiPublicCollectRedditRoute: ApiPublicCollectRedditRoute,
