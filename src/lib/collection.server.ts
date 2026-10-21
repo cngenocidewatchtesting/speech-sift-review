@@ -52,7 +52,7 @@ export async function collectSource(platform: "bluesky" | "reddit") {
       if (!renewed.data) throw new Error("Collection lease expired");
       const rows: TablesInsert<"posts">[] = [];
       if (platform === "bluesky") {
-        const url = new URL("https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts");
+        const url = new URL("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts");
         url.search = new URLSearchParams({ q: `"${phrase.phrase.replace(/"/g, "")}"`, lang: phrase.language, sort: "latest", limit: "10" }).toString();
         const result = blueResponse.parse(await checkedFetch(url));
         for (const post of result.posts) {
@@ -64,7 +64,7 @@ export async function collectSource(platform: "bluesky" | "reddit") {
           if (!matched.length) continue;
           let parent: string | null = null;
           if (post.record.reply?.parent.uri) {
-            const parentUrl = new URL("https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts");
+            const parentUrl = new URL("https://api.bsky.app/xrpc/app.bsky.feed.getPosts");
             parentUrl.searchParams.append("uris", post.record.reply.parent.uri);
             const parentResult = blueResponse.parse(await checkedFetch(parentUrl));
             parent = parentResult.posts[0]?.record.text ?? null;
