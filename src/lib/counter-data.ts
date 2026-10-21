@@ -10,5 +10,5 @@ export type CounterRow = Database["public"]["Tables"]["analyses"]["Row"] & { pos
 export const incomingQuery = queryOptions({ queryKey: ["counter-incoming"], queryFn: async () => {
   const result = await supabase.from("posts").select("*, analyses(id)").in("status", ["pending", "classified", "escalated"]).order("collected_at", { ascending: false }).limit(100);
   if (result.error) throw result.error;
-  return result.data.filter(p => !p.analyses.length);
+  return result.data.filter(p => !p.analyses);
 } });

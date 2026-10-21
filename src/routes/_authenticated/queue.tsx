@@ -11,6 +11,7 @@ import { pageMeta } from "@/lib/page-meta";
 import { Sparkles, ExternalLink } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/queue")({ head: () => pageMeta("Review queue", "Approve, edit or reject AI-written replies and review escalated posts."), loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(counterQuery), context.queryClient.ensureQueryData(incomingQuery)]); }, component: Queue });
 function Queue() {
+ const tabs = [["reply", "Replies"], ["escalate", "Escalate"], ["skip", "Skipped"], ["approved", "Approved"], ["incoming", "Incoming"]] as const;
  const { data } = useSuspenseQuery(counterQuery); const { data: incoming } = useSuspenseQuery(incomingQuery);
  const [tab, setTab] = useState("reply"); const [busy, setBusy] = useState<string | null>(null); const analyze = useServerFn(analyzeCounterSpeech); const qc = useQueryClient();
  const rows = data.filter(r => tab === "approved" ? r.status === "approved" : r.status === "pending" && r.action === tab);
