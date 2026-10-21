@@ -21,6 +21,8 @@ export type Database = {
           context_type: Database["public"]["Enums"]["context_type"]
           created_at: string
           id: string
+          is_counter_speech_or_reporting: boolean
+          label: string | null
           model: string | null
           post_id: string
           rationale: string | null
@@ -33,6 +35,8 @@ export type Database = {
           context_type?: Database["public"]["Enums"]["context_type"]
           created_at?: string
           id?: string
+          is_counter_speech_or_reporting?: boolean
+          label?: string | null
           model?: string | null
           post_id: string
           rationale?: string | null
@@ -45,6 +49,8 @@ export type Database = {
           context_type?: Database["public"]["Enums"]["context_type"]
           created_at?: string
           id?: string
+          is_counter_speech_or_reporting?: boolean
+          label?: string | null
           model?: string | null
           post_id?: string
           rationale?: string | null
@@ -60,6 +66,72 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      collection_jobs: {
+        Row: {
+          cursor: number
+          last_inserted: number
+          last_run_at: string | null
+          last_success_at: string | null
+          lease_owner: string | null
+          lease_until: string | null
+          message: string | null
+          name: string
+          pause_kind: string | null
+          paused: boolean
+        }
+        Insert: {
+          cursor?: number
+          last_inserted?: number
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lease_owner?: string | null
+          lease_until?: string | null
+          message?: string | null
+          name: string
+          pause_kind?: string | null
+          paused?: boolean
+        }
+        Update: {
+          cursor?: number
+          last_inserted?: number
+          last_run_at?: string | null
+          last_success_at?: string | null
+          lease_owner?: string | null
+          lease_until?: string | null
+          message?: string | null
+          name?: string
+          pause_kind?: string | null
+          paused?: boolean
+        }
+        Relationships: []
+      }
+      collection_settings: {
+        Row: {
+          bluesky_enabled: boolean
+          id: string
+          reddit_enabled: boolean
+          rejected_retention_days: number
+          retention_enabled: boolean
+          updated_at: string
+        }
+        Insert: {
+          bluesky_enabled?: boolean
+          id?: string
+          reddit_enabled?: boolean
+          rejected_retention_days?: number
+          retention_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          bluesky_enabled?: boolean
+          id?: string
+          reddit_enabled?: boolean
+          rejected_retention_days?: number
+          retention_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
       }
       corrections: {
         Row: {
@@ -148,40 +220,52 @@ export type Database = {
         Row: {
           archive_url: string | null
           author_handle_hash: string | null
+          classification_error: string | null
           collected_at: string
           external_id: string
           id: string
           language: string | null
+          matched_phrases: string[]
           parent_text: string | null
           platform: string
           post_url: string
           posted_at: string | null
+          rejected_at: string | null
+          status: string
           text: string
         }
         Insert: {
           archive_url?: string | null
           author_handle_hash?: string | null
+          classification_error?: string | null
           collected_at?: string
           external_id: string
           id?: string
           language?: string | null
+          matched_phrases?: string[]
           parent_text?: string | null
           platform: string
           post_url: string
           posted_at?: string | null
+          rejected_at?: string | null
+          status?: string
           text: string
         }
         Update: {
           archive_url?: string | null
           author_handle_hash?: string | null
+          classification_error?: string | null
           collected_at?: string
           external_id?: string
           id?: string
           language?: string | null
+          matched_phrases?: string[]
           parent_text?: string | null
           platform?: string
           post_url?: string
           posted_at?: string | null
+          rejected_at?: string | null
+          status?: string
           text?: string
         }
         Relationships: []
@@ -208,6 +292,7 @@ export type Database = {
         Row: {
           decision: Database["public"]["Enums"]["review_decision"]
           final_category: Database["public"]["Enums"]["speech_category"] | null
+          final_label: string | null
           final_severity: number | null
           final_target_group: string | null
           id: string
@@ -219,6 +304,7 @@ export type Database = {
         Insert: {
           decision: Database["public"]["Enums"]["review_decision"]
           final_category?: Database["public"]["Enums"]["speech_category"] | null
+          final_label?: string | null
           final_severity?: number | null
           final_target_group?: string | null
           id?: string
@@ -230,6 +316,7 @@ export type Database = {
         Update: {
           decision?: Database["public"]["Enums"]["review_decision"]
           final_category?: Database["public"]["Enums"]["speech_category"] | null
+          final_label?: string | null
           final_severity?: number | null
           final_target_group?: string | null
           id?: string
@@ -266,11 +353,43 @@ export type Database = {
         }
         Relationships: []
       }
+      watchlist: {
+        Row: {
+          category: string
+          created_at: string
+          enabled: boolean
+          id: string
+          language: string
+          phrase: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          language?: string
+          phrase: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          language?: string
+          phrase?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      acquire_collection_lease: {
+        Args: { job_name: string; owner_id: string }
+        Returns: boolean
+      }
+      delete_expired_rejected_posts: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -279,6 +398,11 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      resume_collection_classifier: { Args: never; Returns: undefined }
+      save_post_classification: {
+        Args: { model_id: string; p_id: string; result: Json }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "reviewer"
