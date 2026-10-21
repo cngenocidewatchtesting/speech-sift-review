@@ -1,7 +1,7 @@
 import { CornerDownRight, FileText } from "lucide-react";
 
 /** Shows whether the text is an original post or a reply, with the text it answers. */
-export function PostContext({ text, parentText, clamp = false }: { text: string; parentText?: string | null; clamp?: boolean }) {
+export function PostContext({ text, parentText, clamp = false }: { text: string; parentText?: string | null | undefined; clamp?: boolean }) {
   const isReply = !!parentText?.trim();
   return (
     <div className="space-y-2">
