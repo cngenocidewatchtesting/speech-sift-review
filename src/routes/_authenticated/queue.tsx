@@ -38,7 +38,8 @@ function Queue() {
   const { data } = useSuspenseQuery(queueQuery);
   const qc = useQueryClient();
   const [view, setView] = useState<"classified" | "escalated">("classified");
-  const waiting = data.filter(p => p.status === view);
+  const [platform, setPlatform] = useState("");
+  const waiting = data.filter(p => p.status === view && (!platform || p.platform === platform));
   const item = waiting[0];
   const [count, setCount] = useState(0);
   const [onBreak, setOnBreak] = useState(false);
@@ -95,7 +96,7 @@ function Queue() {
       </div>
     );
 
-  const tabs = <div className="mb-5 flex gap-2">{(["classified", "escalated"] as const).map(v => <Button key={v} variant={view === v ? "secondary" : "ghost"} onClick={() => setView(v)}>{v === "classified" ? "Classified" : "Escalated"} ({data.filter(p => p.status === v).length})</Button>)}</div>;
+  const tabs = <div className="mb-5 flex flex-wrap gap-2">{(["classified", "escalated"] as const).map(v => <Button key={v} variant={view === v ? "secondary" : "ghost"} onClick={() => setView(v)}>{v === "classified" ? "Classified" : "Escalated"} ({data.filter(p => p.status === v).length})</Button>)}<select aria-label="Queue platform" className="h-9 rounded-md border border-input bg-card px-2 text-sm" value={platform} onChange={e => setPlatform(e.target.value)}><option value="">All platforms</option>{[...new Set(data.map(p => p.platform))].map(p => <option key={p}>{p}</option>)}</select></div>;
   if (!item) return <div><h1 className="mb-5 text-3xl">Review queue</h1>{tabs}<p className="text-muted-foreground">No {view} posts waiting.</p></div>;
 
   const canSubmit = notes.trim().length > 0 && !submit.isPending;
@@ -132,7 +133,7 @@ function Queue() {
             <div className="mb-2 text-xs uppercase tracking-wide text-muted-foreground">AI label · {item.ai.model}</div>
             <div className="font-medium">{monitorLabel(item.ai.label, item.ai.category)}</div>
             <div className="text-muted-foreground">
-              Target: {item.ai.target_group ?? "—"} · Severity {item.ai.severity} · Context: {item.ai.context_type} · Confidence {Math.round(Number(item.ai.confidence) * 100)}%
+              Target: {item.ai.target_group ?? "—"} · Confidence {Math.round(Number(item.ai.confidence) * 100)}%{item.ai.model !== "anthropic/claude-sonnet-5" && ` · Severity ${item.ai.severity} · Context: ${item.ai.context_type}`}
             </div>
             {item.ai.is_counter_speech_or_reporting && <p className="mt-2 font-medium">Counter-speech, quotation, satire or reporting</p>}
             <p className="mt-2">{item.ai.rationale}</p>
