@@ -27,7 +27,7 @@ export function CounterReview({ row }: { row: CounterRow }) {
     <section className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"><span className="capitalize">{row.posts?.platform}</span><span>{row.language}</span><span>{new Date(row.created_at).toLocaleDateString()}</span></div>
       <PostContext text={row.posts?.text ?? ""} parentText={row.posts?.parent_text} />
-      {row.posts?.post_url ? <a className="inline-flex items-center gap-2 break-all text-sm text-primary underline" href={row.posts.post_url} target="_blank" rel="noreferrer"><ExternalLink className="size-4 shrink-0" />Original post · {row.posts.post_url}</a>{row.posts?.post_url && <p className="text-xs text-muted-foreground">If the post doesn't load, sign in to Bluesky. The author may limit who can see it, or it may have been deleted.</p>} : <span className="text-sm text-muted-foreground">Manually pasted · no source link supplied</span>}
+      {row.posts?.post_url ? <><a className="inline-flex items-center gap-2 break-all text-sm text-primary underline" href={row.posts.post_url} target="_blank" rel="noreferrer"><ExternalLink className="size-4 shrink-0" />Original post · {row.posts.post_url}</a><p className="text-xs text-muted-foreground">If the post doesn't load, sign in to Bluesky. The author may limit who can see it, or it may have been deleted.</p></> : <span className="text-sm text-muted-foreground">Manually pasted · no source link supplied</span>}
       {!!row.posts?.matched_phrases.length && <p className="text-sm text-muted-foreground">Matched: {row.posts.matched_phrases.join(" · ")}</p>}
     </section>
     <section className="min-w-0 space-y-4">
