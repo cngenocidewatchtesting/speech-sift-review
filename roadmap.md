@@ -11,3 +11,6 @@
 - [x] Add escalation, matched phrases, and context to review queue; verified on a collected post.
 - [x] Add library CSV and per-platform trust-and-safety reports; verified downloads.
 - [x] Schedule 30-day rejected-post deletion; verified expired rejected evidence deletion.- [x] Clear AI backlog, re-analyze old posts, batch 10/hour; verified approve/reject/library/CSV.
+- [ ] API key boxes in Settings (admin-only, write-only).
+- [ ] Label every post: original vs reply, show parent text.
+- [ ] White/navy/black academic look with Inter Tight.
