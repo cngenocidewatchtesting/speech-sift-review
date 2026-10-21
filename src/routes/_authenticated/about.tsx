@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/_authenticated/about")({ head: () => pageMeta("About", "What Counter-Speech Desk does and how each feature works."), component: About });
 
-const SECTIONS: { title: string; to?: string; body: string[] }[] = [
+const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/watchlist" | "/import-words" | "/settings"; body: string[] }[] = [
   { title: "Purpose", body: [
     "Counter-Speech Desk helps trained reviewers find hate speech and genocide-related content online, understand it in context, and respond with calm, factual counter-speech.",
     "The AI only suggests. Every decision and every reply is approved by a person. The app never posts anything on its own, and it never recommends removing or suppressing anyone's speech.",
