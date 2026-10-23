@@ -12,8 +12,8 @@ describe("scored n-gram datasets", () => {
   it("splits old Mac line endings", () => expect(parseWordList("a\rb\rc", d).rows).toHaveLength(3));
   it("skips an ngram header", () => expect(parseWordList("ngram,prophate\nvermin,0.5", d).rows.map(r => r.phrase)).toEqual(["vermin"]));
   it("ignores a numeric score column", () => expect(parseWordList("allah akbar,0.87", d).rows[0]).toEqual({ phrase: "allah akbar", language: "en", category: "hate_speech", enabled: true }));
-  it("imports all 177 phrases from the uploaded dataset", () => {
+  it("imports all 178 phrases from the uploaded dataset", () => {
     const r = parseWordList(readFileSync("src/lib/fixtures/refined_ngram_dict.csv", "utf8"), d);
-    expect(r.errors).toEqual([]); expect(r.rows).toHaveLength(177);
+    expect(r.errors).toEqual([]); expect(r.rows).toHaveLength(178);
   });
 });
