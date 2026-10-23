@@ -174,6 +174,7 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
 /** Posts analysed per scheduled run, and the most analysed per UTC day to keep AI cost predictable. */
 export const BATCH_SIZE = 50;
 export const DAILY_ANALYSIS_CAP = 100;
+export const MAX_BACKLOG_HOURS = 24;
 
 export async function classifyPendingPosts() {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
@@ -183,7 +184,9 @@ export async function classifyPendingPosts() {
   if (!lease.data) return { skipped: true, classified: 0 };
   let classified = 0;
   try {
-    const posts = await db.from("posts").select("id, analyses(id)").in("status", ["pending", "classified", "escalated"]).or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(200);
+    // No backlog: only posts collected in the last MAX_BACKLOG_HOURS are analysed; older ones are left unanalysed.
+    const cutoff = new Date(Date.now() - MAX_BACKLOG_HOURS * 3600_000).toISOString();
+    const posts = await db.from("posts").select("id, analyses(id)").in("status", ["pending", "classified", "escalated"]).gte("collected_at", cutoff).or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(200);
     if (posts.error) throw posts.error;
     const since = new Date(); since.setUTCHours(0, 0, 0, 0);
     const today = await db.from("analyses").select("id", { count: "exact", head: true }).gte("created_at", since.toISOString());
