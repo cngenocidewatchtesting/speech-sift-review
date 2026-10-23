@@ -173,7 +173,7 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
 
 /** Posts analysed per scheduled run, and the most analysed per UTC day to keep AI cost predictable. */
 export const BATCH_SIZE = 50;
-export const DAILY_ANALYSIS_CAP = 1000;
+export const DAILY_ANALYSIS_CAP = 100;
 
 export async function classifyPendingPosts() {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
