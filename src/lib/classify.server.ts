@@ -171,6 +171,10 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
   }
 }
 
+/** Posts analysed per scheduled run, and the most analysed per UTC day to keep AI cost predictable. */
+export const BATCH_SIZE = 50;
+export const DAILY_ANALYSIS_CAP = 1000;
+
 export async function classifyPendingPosts() {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const owner = crypto.randomUUID();
@@ -181,7 +185,11 @@ export async function classifyPendingPosts() {
   try {
     const posts = await db.from("posts").select("id, analyses(id)").in("status", ["pending", "classified", "escalated"]).or("classification_error.is.null,classification_error.not.like.Claude declined to classify%").order("collected_at").limit(200);
     if (posts.error) throw posts.error;
-    const todo = posts.data.filter((p) => !p.analyses).slice(0, 10);
+    const since = new Date(); since.setUTCHours(0, 0, 0, 0);
+    const today = await db.from("analyses").select("id", { count: "exact", head: true }).gte("created_at", since.toISOString());
+    if (today.error) throw today.error;
+    const remaining = Math.max(0, DAILY_ANALYSIS_CAP - (today.count ?? 0));
+    const todo = posts.data.filter((p) => !p.analyses).slice(0, Math.min(BATCH_SIZE, remaining));
     for (const post of todo) {
       const result = await classifyPost(post.id, owner);
       if (!result.ok) return { classified, error: result.error, status: result.status };
