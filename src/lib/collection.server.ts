@@ -43,8 +43,8 @@ export async function collectSource(platform: "bluesky" | "reddit") {
     const jobResult = await db.from("collection_jobs").select("cursor").eq("name", job).single();
     if (jobResult.error) throw jobResult.error;
     const cursor = jobResult.data.cursor % phrases.length;
-    // Rotate through five phrases per hourly run instead of unbounded fan-out.
-    const selected = Array.from({ length: Math.min(5, phrases.length) }, (_, i) => phrases[(cursor + i) % phrases.length]).filter(p => p !== undefined);
+    // Rotate through up to 25 phrases per hourly run instead of unbounded fan-out.
+    const selected = Array.from({ length: Math.min(25, phrases.length) }, (_, i) => phrases[(cursor + i) % phrases.length]).filter(p => p !== undefined);
     const reddit = platform === "reddit" ? await redditToken() : null;
     const collected = new Map<string, TablesInsert<"posts">>();
     for (const phrase of selected) {
@@ -54,7 +54,7 @@ export async function collectSource(platform: "bluesky" | "reddit") {
       const rows: TablesInsert<"posts">[] = [];
       if (platform === "bluesky") {
         const url = new URL("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts");
-        url.search = new URLSearchParams({ q: `"${phrase.phrase.replace(/"/g, "")}"`, lang: phrase.language, sort: "latest", limit: "10" }).toString();
+        url.search = new URLSearchParams({ q: `"${phrase.phrase.replace(/"/g, "")}"`, lang: phrase.language, sort: "latest", limit: "50" }).toString();
         const result = blueResponse.parse(await checkedFetch(url));
         for (const post of result.posts) {
           const parts = post.uri.split("/");
