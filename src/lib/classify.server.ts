@@ -2,6 +2,7 @@ import { CATEGORIES } from "./labels";
 import { classificationSchema, MONITOR_LABELS, type MonitorClassification } from "./monitoring";
 import { createLovableAiGatewayRunIdFetch } from "./gateway-fetch";
 import { COUNTER_PROMPT, parseCounterAnalysis } from "./counter-speech";
+import { referenceBlock } from "./hatexplain";
 
 const CONTEXT_TYPES = ["original", "quote", "news_reporting", "counter_speech", "satire", "unclear"] as const;
 export const CLASSIFIER_MODEL = "anthropic/claude-sonnet-5";
@@ -147,9 +148,13 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
     const renewed = await supabaseAdmin.rpc("renew_collection_lease", { job_name: "classifier", owner_id: owner });
     if (renewed.error) throw renewed.error;
     if (!renewed.data) return { ok: false, error: "Classification paused or lease expired", status: 409 };
-    const input = `PLATFORM: ${post.platform}\nLANGUAGE: ${post.language ?? "unknown"}\n\nPARENT:\n${post.parent_text ?? "(none)"}\n\nPOST:\n${post.text}`;
+    // Comparative calibration: the most similar human-labelled HateXplain posts. Lookup failure never blocks analysis.
+    const similar = await supabaseAdmin.rpc("similar_reference_posts", { q: post.text.slice(0, 2000), k: 5 });
+    const refs = similar.error ? [] : (similar.data ?? []);
+    if (similar.error) console.error(`[classify-post] reference lookup failed: ${similar.error.message}`);
+    const input = `PLATFORM: ${post.platform}\nLANGUAGE: ${post.language ?? "unknown"}\n\nPARENT:\n${post.parent_text ?? "(none)"}\n\nPOST:\n${post.text}${referenceBlock(refs)}`;
     const analysis = parseCounterAnalysis(await callClaude(input, COUNTER_PROMPT));
-    const stored = await supabaseAdmin.from("analyses").upsert({ post_id: post.id, ...analysis }, { onConflict: "post_id", ignoreDuplicates: true });
+    const stored = await supabaseAdmin.from("analyses").upsert({ post_id: post.id, ...analysis, reference_ids: refs.map((r) => r.id) }, { onConflict: "post_id", ignoreDuplicates: true });
     if (stored.error) throw stored.error;
     const ins = await supabaseAdmin.from("posts").update({ status: "classified", classification_error: null }).eq("id", post.id);
     if (ins.error) throw ins.error;

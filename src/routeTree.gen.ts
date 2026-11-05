@@ -27,6 +27,7 @@ import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/c
 import { Route as ApiPublicCollectBlueskyRouteImport } from './routes/api/public/collect-bluesky'
 import { Route as ApiPublicCollectRedditRouteImport } from './routes/api/public/collect-reddit'
 import { Route as ApiPublicIngestPostsRouteImport } from './routes/api/public/ingest-posts'
+import { Route as ApiPublicLoadReferencesRouteImport } from './routes/api/public/load-references'
 import { Route as ApiPublicRetentionRouteImport } from './routes/api/public/retention'
 
 const IndexRoute = IndexRouteImport.update({
@@ -121,6 +122,11 @@ const ApiPublicIngestPostsRoute = ApiPublicIngestPostsRouteImport.update({
   path: '/api/public/ingest-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLoadReferencesRoute = ApiPublicLoadReferencesRouteImport.update({
+  id: '/api/public/load-references',
+  path: '/api/public/load-references',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRetentionRoute = ApiPublicRetentionRouteImport.update({
   id: '/api/public/retention',
   path: '/api/public/retention',
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/load-references': typeof ApiPublicLoadReferencesRoute
   '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRoutesByTo {
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/load-references': typeof ApiPublicLoadReferencesRoute
   '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRoutesById {
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/api/public/collect-bluesky': typeof ApiPublicCollectBlueskyRoute
   '/api/public/collect-reddit': typeof ApiPublicCollectRedditRoute
   '/api/public/ingest-posts': typeof ApiPublicIngestPostsRoute
+  '/api/public/load-references': typeof ApiPublicLoadReferencesRoute
   '/api/public/retention': typeof ApiPublicRetentionRoute
 }
 export interface FileRouteTypes {
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/load-references'
     | '/api/public/retention'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/load-references'
     | '/api/public/retention'
   id:
     | '__root__'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/api/public/collect-bluesky'
     | '/api/public/collect-reddit'
     | '/api/public/ingest-posts'
+    | '/api/public/load-references'
     | '/api/public/retention'
   fileRoutesById: FileRoutesById
 }
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   ApiPublicCollectBlueskyRoute: typeof ApiPublicCollectBlueskyRoute
   ApiPublicCollectRedditRoute: typeof ApiPublicCollectRedditRoute
   ApiPublicIngestPostsRoute: typeof ApiPublicIngestPostsRoute
+  ApiPublicLoadReferencesRoute: typeof ApiPublicLoadReferencesRoute
   ApiPublicRetentionRoute: typeof ApiPublicRetentionRoute
 }
 
@@ -393,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIngestPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/load-references': {
+      id: '/api/public/load-references'
+      path: '/api/public/load-references'
+      fullPath: '/api/public/load-references'
+      preLoaderRoute: typeof ApiPublicLoadReferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/retention': {
       id: '/api/public/retention'
       path: '/api/public/retention'
@@ -441,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCollectBlueskyRoute: ApiPublicCollectBlueskyRoute,
   ApiPublicCollectRedditRoute: ApiPublicCollectRedditRoute,
   ApiPublicIngestPostsRoute: ApiPublicIngestPostsRoute,
+  ApiPublicLoadReferencesRoute: ApiPublicLoadReferencesRoute,
   ApiPublicRetentionRoute: ApiPublicRetentionRoute,
 }
 export const routeTree = rootRouteImport
