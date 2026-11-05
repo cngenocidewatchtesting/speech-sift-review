@@ -80,6 +80,7 @@ export type Database = {
           is_hate_speech: boolean
           language: string
           post_id: string
+          reference_ids: string[] | null
           reply_strategy: string | null
           reviewed_at: string | null
           reviewed_by: string | null
@@ -100,6 +101,7 @@ export type Database = {
           is_hate_speech: boolean
           language: string
           post_id: string
+          reference_ids?: string[] | null
           reply_strategy?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -120,6 +122,7 @@ export type Database = {
           is_hate_speech?: boolean
           language?: string
           post_id?: string
+          reference_ids?: string[] | null
           reply_strategy?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -380,6 +383,36 @@ export type Database = {
         }
         Relationships: []
       }
+      reference_posts: {
+        Row: {
+          id: string
+          label_votes: Json
+          majority_label: string
+          rationale_tokens: string[]
+          source: string
+          targets: string[]
+          text: string
+        }
+        Insert: {
+          id: string
+          label_votes?: Json
+          majority_label: string
+          rationale_tokens?: string[]
+          source?: string
+          targets?: string[]
+          text: string
+        }
+        Update: {
+          id?: string
+          label_votes?: Json
+          majority_label?: string
+          rationale_tokens?: string[]
+          source?: string
+          targets?: string[]
+          text?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           decision: Database["public"]["Enums"]["review_decision"]
@@ -453,6 +486,7 @@ export type Database = {
           id: string
           language: string
           phrase: string
+          source: string | null
         }
         Insert: {
           category: string
@@ -461,6 +495,7 @@ export type Database = {
           id?: string
           language?: string
           phrase: string
+          source?: string | null
         }
         Update: {
           category?: string
@@ -469,6 +504,7 @@ export type Database = {
           id?: string
           language?: string
           phrase?: string
+          source?: string | null
         }
         Relationships: []
       }
@@ -498,6 +534,17 @@ export type Database = {
       save_post_classification: {
         Args: { model_id: string; p_id: string; result: Json }
         Returns: boolean
+      }
+      similar_reference_posts: {
+        Args: { k?: number; q: string }
+        Returns: {
+          id: string
+          majority_label: string
+          rationale_tokens: string[]
+          similarity: number
+          targets: string[]
+          text: string
+        }[]
       }
     }
     Enums: {
