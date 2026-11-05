@@ -9,10 +9,11 @@ HateXplain is a free research dataset from GitHub. It has about 20,000 posts. Fo
 - Add the top phrases (about 150) to the Watchlist under the tag "HateXplain", in English, with the category "hate speech".
 - You can switch any phrase off on the Watchlist page afterwards.
 
-## 2. Examples Claude learns from
-- Pick about 12 short, clearly labelled HateXplain posts: some hate speech, some offensive but not hate, and some normal posts that use slurs in a harmless way.
-- Add them to Claude's instructions as worked examples, so it judges new posts the same way the human labellers did.
-- Each analysis gets a bit longer, so expect each post to cost roughly 10–20% more credits. The 100-a-day limit stays.
+## 2. Full dataset as a reference for Claude
+- Store all of HateXplain (about 20,000 posts, their labels and highlighted words) in the background. It doesn't appear in the queue or the library and doesn't use the daily AI limit.
+- When a new post is analysed, the app looks up the 5 most similar HateXplain posts, whatever their labels, and shows them to Claude with the human verdicts. Claude then judges the new post by comparing it with how people labelled those similar posts.
+- The analysis records which reference posts were used, so reviewers can see what Claude compared against.
+- Finding similar posts uses no AI, so it costs nothing. Each analysis gets slightly longer, roughly 10–20% more credits per post. The 100-a-day limit stays.
 
 ## Things to know
 - HateXplain is English only, and its posts come from Twitter and Gab in 2019–2020.
@@ -22,4 +23,7 @@ HateXplain is a free research dataset from GitHub. It has about 20,000 posts. Fo
 ## Technical details
 - Source: `hate-alert/HateXplain` `Data/dataset.json`. A one-off script in /tmp counts rationale-marked 1–3-grams in posts where at least 2 of 3 annotators chose `hatespeech`, filters stopwords and existing phrases, and writes a CSV.
 - Insert the CSV through the existing watchlist upsert (phrase, language, category). If there is no tag/source column yet, add a small migration with a nullable `source` text column.
-- Store the few-shot examples in `src/lib/hatexplain-examples.ts` and add them to the classification prompt in `classify.server.ts`. Tests check that the examples are included and the output schema is unchanged.
+- Migration: `reference_posts` table (source, external_id, text, majority_label, rationale_tokens, target groups), staff read-only RLS, plus a `pg_trgm` GIN index. RPC `similar_reference_posts(text, k)` returns the top-k by trigram similarity.
+- One-off loader script inserts the ~20k rows in batches through the service role.
+- `classify.server.ts` (all entry points, including Analyze) calls the RPC and adds a "Reference examples" block to the prompt. The reference ids are saved in a new nullable `reference_ids` column on `analyses`, and the review card shows them in a collapsible list.
+- Tests: prompt builder includes references and stays the same when there are none; the output schema is unchanged.
