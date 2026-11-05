@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { CounterRow } from "@/lib/counter-data";
 import { PostContext } from "@/components/PostContext";
+import { ReferenceList } from "@/components/ReferenceList";
 import { ExternalLink, Check, X, Copy } from "lucide-react";
 
 export function CounterReview({ row }: { row: CounterRow }) {
@@ -34,6 +35,7 @@ export function CounterReview({ row }: { row: CounterRow }) {
       <div className="flex flex-wrap gap-3"><strong className={row.action === "escalate" ? "text-destructive" : "text-primary"}>{row.action.toUpperCase()}</strong><span>{row.category.replaceAll("_", " ")}</span><span className="text-muted-foreground">Severity {row.severity}/5</span></div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm"><dt className="font-semibold text-muted-foreground">Target</dt><dd>{row.target_group || "—"}</dd><dt className="font-semibold text-muted-foreground">Context</dt><dd>{row.context_note || "—"}</dd></dl>
       <p className="break-words">{row.action_reason}</p>
+      <ReferenceList ids={row.reference_ids} />
       {row.action === "reply" && <><div className="flex flex-wrap justify-between gap-2 text-sm"><Label htmlFor={`reply-${row.id}`}>AI-written reply</Label><span className="text-muted-foreground">{row.reply_strategy} · {row.status}</span></div><Textarea id={`reply-${row.id}`} value={reply} onChange={e => setReply(e.target.value)} maxLength={4000} rows={4} disabled={row.status !== "pending"} />{row.status === "approved" && <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(reply); toast.success("Copied AI-written reply"); } catch { toast.error("Could not copy reply"); } }}><Copy className="size-4" />Copy approved reply</Button>}</>}
       {row.status === "pending" && <><Label htmlFor={`note-${row.id}`}>Reviewer note {row.action !== "reply" && "(required to reject)"}</Label><Textarea id={`note-${row.id}`} value={note} onChange={e => setNote(e.target.value)} maxLength={4000} rows={2} /><div className="flex flex-wrap gap-2">{row.action === "reply" && <Button disabled={busy || !reply.trim()} onClick={() => review("approved")}><Check className="size-4" />Approve</Button>}<Button variant="outline" disabled={busy || !note.trim()} onClick={() => review("rejected")}><X className="size-4" />Reject</Button></div></>}
       <p className="text-xs text-muted-foreground">AI-written · Human approval required · Not posted</p>
