@@ -11,6 +11,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { MONITOR_LABELS, MONITOR_LABEL, type MonitorLabel } from "@/lib/monitoring";
 import { parseWordList } from "@/lib/word-import";
 import { pageMeta } from "@/lib/page-meta";
+import ngramCsv from "@/lib/fixtures/refined_ngram_dict.csv?raw";
+import hatexplainCsv from "@/lib/fixtures/hatexplain_terms.csv?raw";
+
+const DATASETS = [
+  { name: "HateXplain terms", note: "51 slurs and phrases marked by annotators in HateXplain (Mathew et al., 2021, CC BY 4.0)", text: hatexplainCsv },
+  { name: "Refined n-gram dictionary", note: "178 phrases from your uploaded refined_ngram_dict.csv", text: ngramCsv },
+];
 
 export const Route = createFileRoute("/_authenticated/import-words")({ head: () => pageMeta("Import word lists", "Paste datasets of words and phrases to search for hate speech."), component: ImportWords });
 
@@ -33,6 +40,7 @@ function ImportWords() {
   return <div className="max-w-4xl space-y-6">
     <h1 className="text-3xl">Import word lists</h1>
     <p className="text-sm text-muted-foreground">One word or phrase per line. Optionally add language and category after commas: <code className="bg-muted px-1">phrase,language,category</code>. Imported phrases are searched on Bluesky every hour. Collection rotates through the list in batches, so a long list takes several hours to cover.</p>
+    <div className="space-y-2"><h2 className="text-lg">Available datasets</h2><ul className="divide-y border">{DATASETS.map((d) => <li key={d.name} className="flex flex-wrap items-center justify-between gap-3 p-3"><div><p className="font-medium">{d.name}</p><p className="text-xs text-muted-foreground">{d.note}</p></div><Button variant="outline" size="sm" onClick={() => setText(d.text)}>Load</Button></li>)}</ul></div>
     <div className="grid gap-4 sm:grid-cols-3">
       <div className="space-y-2"><Label htmlFor="lang">Default language</Label><Input id="lang" value={language} onChange={(e) => setLanguage(e.target.value)} /></div>
       <div className="space-y-2"><Label htmlFor="cat">Default category</Label><select id="cat" value={category} onChange={(e) => setCategory(e.target.value as MonitorLabel)} className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm">{MONITOR_LABELS.filter((l) => l !== "not_violating").map((l) => <option key={l} value={l}>{MONITOR_LABEL[l]}</option>)}</select></div>
