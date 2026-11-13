@@ -9,3 +9,15 @@ describe("trends", () => {
     expect(t.weeks).toEqual(["2026-11-02", "2026-11-09"]);
   });
 });
+import { periodChange, formatChange } from "./trends";
+describe("period change", () => {
+  const now = new Date("2026-11-13T00:00:00Z");
+  it("week rate compares last 7 days with the 7 before", () => {
+    const c = periodChange(["2026-11-12T00:00:00Z", "2026-11-11T00:00:00Z", "2026-11-04T00:00:00Z"], "week", now);
+    expect(c).toEqual({ current: 2, previous: 1, rate: 1 });
+    expect(formatChange(c)).toBe("▲ +100%");
+  });
+  it("year with no earlier data reports no data", () => {
+    expect(formatChange(periodChange([], "year", now))).toBe("no data yet");
+  });
+});

@@ -33,3 +33,23 @@ export function buildTrend(rows: TrendRow[]) {
   }
   return { weeks, groups: [...groups.entries()].map(([group, v]) => ({ group, ...v })).sort((a, b) => b.total - a.total) };
 }
+
+export type Period = "week" | "month" | "year";
+const DAYS: Record<Period, number> = { week: 7, month: 30, year: 365 };
+/** Compares the latest period (ending now) with the one before it. */
+export function periodChange(dates: string[], period: Period, now = new Date()) {
+  const span = DAYS[period] * 86400000, t = now.getTime();
+  let current = 0, previous = 0;
+  for (const d of dates) {
+    const age = t - new Date(d).getTime();
+    if (age < 0) continue;
+    if (age < span) current++; else if (age < 2 * span) previous++;
+  }
+  const rate = previous ? (current - previous) / previous : null;
+  return { current, previous, rate };
+}
+export function formatChange(c: { current: number; previous: number; rate: number | null }) {
+  if (c.rate === null) return c.current ? `new (+${c.current})` : "no data yet";
+  const pct = Math.round(c.rate * 100);
+  return pct > 0 ? `▲ +${pct}%` : pct < 0 ? `▼ ${pct}%` : "no change";
+}
