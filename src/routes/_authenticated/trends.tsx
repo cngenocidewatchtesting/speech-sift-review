@@ -14,7 +14,7 @@ const trendsQuery = queryOptions({ queryKey: ["trends"], queryFn: async () => {
 export const Route = createFileRoute("/_authenticated/trends")({
   head: () => pageMeta("Trends", "How hate speech and genocide incitement change over time, by targeted group and region."),
   loader: ({ context }) => context.queryClient.ensureQueryData(trendsQuery),
-  errorComponent: ({ error }) => <p role="alert">{error.message}</p>,
+  errorComponent: ({ error }) => <p role="alert">{error instanceof Error ? error.message : String(error)}</p>,
   notFoundComponent: () => <p>Not found.</p>,
   component: Trends,
 });
