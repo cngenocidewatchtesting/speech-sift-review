@@ -17,6 +17,7 @@ const NAV = [
   { to: "/analyze", label: "Analyze" },
   { to: "/queue", label: "Review queue" },
   { to: "/library", label: "Library" },
+  { to: "/trends", label: "Trends" },
   { to: "/watchlist", label: "Watchlist" },
   { to: "/import-words", label: "Import words" },
   { to: "/references", label: "HateXplain" },

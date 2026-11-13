@@ -22,6 +22,7 @@ import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedReferencesRouteImport } from './routes/_authenticated/references'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as AuthenticatedTrendsRouteImport } from './routes/_authenticated/trends'
 import { Route as AuthenticatedWatchlistRouteImport } from './routes/_authenticated/watchlist'
 import { Route as ApiPublicClassifyPendingRouteImport } from './routes/api/public/classify-pending'
 import { Route as ApiPublicClassifyPostRouteImport } from './routes/api/public/classify-post'
@@ -97,6 +98,11 @@ const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTrendsRoute = AuthenticatedTrendsRouteImport.update({
+  id: '/trends',
+  path: '/trends',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWatchlistRoute = AuthenticatedWatchlistRouteImport.update({
   id: '/watchlist',
   path: '/watchlist',
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/references': typeof AuthenticatedReferencesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/trends': typeof AuthenticatedTrendsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByTo {
   '/references': typeof AuthenticatedReferencesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/trends': typeof AuthenticatedTrendsRoute
   '/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/_authenticated/references': typeof AuthenticatedReferencesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/_authenticated/trends': typeof AuthenticatedTrendsRoute
   '/_authenticated/watchlist': typeof AuthenticatedWatchlistRoute
   '/api/public/classify-pending': typeof ApiPublicClassifyPendingRoute
   '/api/public/classify-post': typeof ApiPublicClassifyPostRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/settings'
     | '/stats'
+    | '/trends'
     | '/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/references'
     | '/settings'
     | '/stats'
+    | '/trends'
     | '/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/_authenticated/references'
     | '/_authenticated/settings'
     | '/_authenticated/stats'
+    | '/_authenticated/trends'
     | '/_authenticated/watchlist'
     | '/api/public/classify-pending'
     | '/api/public/classify-post'
@@ -383,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/trends': {
+      id: '/_authenticated/trends'
+      path: '/trends'
+      fullPath: '/trends'
+      preLoaderRoute: typeof AuthenticatedTrendsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/watchlist': {
       id: '/_authenticated/watchlist'
       path: '/watchlist'
@@ -453,6 +472,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReferencesRoute: typeof AuthenticatedReferencesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
+  AuthenticatedTrendsRoute: typeof AuthenticatedTrendsRoute
   AuthenticatedWatchlistRoute: typeof AuthenticatedWatchlistRoute
 }
 
@@ -467,6 +487,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReferencesRoute: AuthenticatedReferencesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStatsRoute: AuthenticatedStatsRoute,
+  AuthenticatedTrendsRoute: AuthenticatedTrendsRoute,
   AuthenticatedWatchlistRoute: AuthenticatedWatchlistRoute,
 }
 
