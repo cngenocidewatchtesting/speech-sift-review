@@ -15,7 +15,7 @@ import ngramCsv from "@/lib/fixtures/refined_ngram_dict.csv?raw";
 import hatexplainCsv from "@/lib/fixtures/hatexplain_terms.csv?raw";
 
 const DATASETS = [
-  { name: "HateXplain terms", note: "51 slurs and phrases marked by annotators in HateXplain (Mathew et al., 2021, CC BY 4.0)", text: hatexplainCsv },
+  { name: "HateXplain terms", note: `${hatexplainCsv.trim().split("\n").length} slurs and phrases marked by annotators in HateXplain (Mathew et al., 2021, CC BY 4.0)`, text: hatexplainCsv },
   { name: "Refined n-gram dictionary", note: "178 phrases from your uploaded refined_ngram_dict.csv", text: ngramCsv },
 ];
 

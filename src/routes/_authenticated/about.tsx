@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/_authenticated/about")({ head: () => pageMeta("About", "What Counter-Speech Desk does and how each feature works."), component: About });
 
-const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/watchlist" | "/import-words" | "/settings"; body: string[] }[] = [
+const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/watchlist" | "/import-words" | "/settings" | "/references"; body: string[] }[] = [
   { title: "Purpose", body: [
     "Counter-Speech Desk helps trained reviewers find hate speech and genocide-related content online, understand it in context, and respond with calm, factual counter-speech.",
     "The AI only suggests. Every decision and every reply is approved by a person. The app never posts anything on its own, and it never recommends removing or suppressing anyone's speech.",
@@ -64,9 +64,9 @@ const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/wat
     "Only what is needed to review a post is stored: its text, the text it replies to, its link, platform, language and dates. Author profiles are not collected, and author names are scrambled before saving so they cannot be read back.",
     "Posts are sent to Claude for analysis through Lovable's AI service.",
   ] },
-  { title: "Reference dataset (HateXplain)", body: [
+  { title: "Reference dataset (HateXplain)", to: "/references", body: [
     "The app stores the HateXplain research dataset (Mathew et al., 2021, CC BY 4.0): about 20,000 Twitter and Gab posts, each labelled hate speech, offensive or normal by three people.",
-    "Before Claude analyses a post, the app finds the 5 most similar HateXplain posts and shows Claude how humans labelled them, so its judgement is compared against human verdicts. Reviewers can open this list under each analysis.",
+    "Before Claude analyses a post, the app finds the 5 most similar HateXplain posts and shows Claude how humans labelled them, so its judgement is compared against human verdicts. Reviewers can open this list under each analysis, and browse all posts on the HateXplain page, filtered by verdict and targeted group.",
     "Frequent slurs highlighted by HateXplain annotators were also added to the Watchlist with the source tag \"hatexplain\".",
   ] },
   { title: "Sign-in and roles", body: [
