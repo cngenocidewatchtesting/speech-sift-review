@@ -43,13 +43,6 @@
       "when": 1793882047529,
       "tag": "0005_reference_posts_hatexplain",
       "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1794560000000,
-      "tag": "0006_more_hatexplain_terms",
-      "breakpoints": true
     }
   ]
 }
