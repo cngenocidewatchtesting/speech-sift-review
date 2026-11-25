@@ -43,6 +43,13 @@
       "when": 1793882047529,
       "tag": "0005_reference_posts_hatexplain",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795610830331,
+      "tag": "0006_speed_up_review_queue_queries",
+      "breakpoints": true
     }
   ]
 }

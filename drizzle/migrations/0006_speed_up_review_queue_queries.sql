@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS posts_incoming_idx ON public.posts (collected_at DESC) WHERE status IN ('pending','classified','escalated');
+CREATE INDEX IF NOT EXISTS analyses_created_at_idx ON public.analyses (created_at DESC);

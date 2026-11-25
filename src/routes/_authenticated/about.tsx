@@ -64,9 +64,11 @@ const SECTIONS: { title: string; to?: "/analyze" | "/queue" | "/library" | "/wat
     "Only what is needed to review a post is stored: its text, the text it replies to, its link, platform, language and dates. Author profiles are not collected, and author names are scrambled before saving so they cannot be read back.",
     "Posts are sent to Claude for analysis through Lovable's AI service.",
   ] },
-  { title: "Reference dataset (HateXplain)", to: "/references", body: [
-    "The app stores the HateXplain research dataset (Mathew et al., 2021, CC BY 4.0): about 20,000 Twitter and Gab posts, each labelled hate speech, offensive or normal by three people.",
-    "Before Claude analyses a post, the app finds the 5 most similar HateXplain posts and shows Claude how humans labelled them, so its judgement is compared against human verdicts. Reviewers can open this list under each analysis, and browse all posts on the HateXplain page, filtered by verdict and targeted group.",
+  { title: "Reference datasets (HateXplain and Measuring Hate Speech)", to: "/references", body: [
+    "The app stores two research datasets of human-labelled posts, kept separate so you can always see which one a post came from.",
+    "HateXplain (Mathew et al., 2021, CC BY 4.0): about 20,000 Twitter and Gab posts, each labelled hate speech, offensive or normal by three people.",
+    "Measuring Hate Speech (Kennedy et al., 2020, CC BY 4.0): about 40,000 posts whose many annotator ratings are averaged into one verdict per post.",
+    "Before Claude analyses a post, the app finds the 5 most similar posts across both datasets and shows Claude how humans labelled them, so its judgement is compared against human verdicts. Reviewers can open this list under each analysis, and browse all posts on the Reference posts page, filtered by dataset, verdict and targeted group. Every post is tagged with its dataset name there and in the comparison list.",
     "Frequent slurs highlighted by HateXplain annotators were also added to the Watchlist with the source tag \"hatexplain\".",
   ] },
   { title: "Sign-in and roles", body: [
