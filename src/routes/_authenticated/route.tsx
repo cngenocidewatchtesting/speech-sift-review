@@ -20,7 +20,7 @@ const NAV = [
   { to: "/trends", label: "Trends" },
   { to: "/watchlist", label: "Watchlist" },
   { to: "/import-words", label: "Import words" },
-  { to: "/references", label: "HateXplain" },
+  { to: "/references", label: "Post-data" },
   { to: "/settings", label: "Settings" },
   { to: "/about", label: "About" },
 ] as const;
