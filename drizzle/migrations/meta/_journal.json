@@ -50,6 +50,13 @@
       "when": 1795610830331,
       "tag": "0006_speed_up_review_queue_queries",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795621727190,
+      "tag": "0007_allow_staff_reference_lookup",
+      "breakpoints": true
     }
   ]
 }

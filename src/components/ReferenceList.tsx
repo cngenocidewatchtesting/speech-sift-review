@@ -7,7 +7,7 @@ const DATASET_NAMES: Record<string, string> = { hatexplain: "HateXplain", measur
 export function ReferenceList({ ids, text }: { ids: string[] | null; text: string }) {
   const q = useQuery({ queryKey: ["references", ids, ids?.length ? "" : text], enabled: !!ids?.length || !!text, queryFn: async () => {
     let use = ids ?? [];
-    if (!use.length) { const s = await supabase.rpc("similar_reference_posts", { q: text, k: 5 }); if (s.error) throw s.error; use = s.data.map(r => r.id); }
+    if (!use.length) { const s = await supabase.rpc("similar_reference_posts", { q: text.slice(0, 2000), k: 5 }); if (s.error) throw s.error; use = s.data.map(r => r.id); }
     if (!use.length) return [];
     const r = await supabase.from("reference_posts").select("id,source,text,majority_label,targets").in("id", use);
     if (r.error) throw r.error; return r.data;
