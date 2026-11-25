@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ReferenceList } from "@/components/ReferenceList";
 import type { CounterRow } from "@/lib/counter-data";
 
 const SOURCE_NAMES: Record<string, string> = { hatexplain: "HateXplain word list", refined_ngram: "Refined n-gram dictionary", ngram: "Refined n-gram dictionary" };
@@ -18,5 +19,6 @@ export function TriggerReference({ row }: { row: CounterRow }) {
       <dt className="text-muted-foreground">Collected from</dt><dd className="capitalize">{row.posts?.platform ?? "—"} · {row.posts?.parent_text ? "reply" : "original post"}</dd>
       <dt className="text-muted-foreground">Placed in</dt><dd>{row.action} — {row.category.replaceAll("_", " ")}, severity {row.severity}/5{row.target_group ? `, targeting ${row.target_group}` : ""}</dd>
     </dl>
+    <div className="mt-3 border-l-2 border-primary/40 pl-3"><ReferenceList ids={row.reference_ids} text={row.posts?.text ?? ""} /></div>
   </details>;
 }
