@@ -8,7 +8,7 @@ export function ReferenceList({ ids }: { ids: string[] | null }) {
     if (r.error) throw r.error; return r.data;
   } });
   if (!ids?.length) return null;
-  return <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Compared with {ids.length} similar HateXplain posts</summary>
+  return <details className="text-sm"><summary className="cursor-pointer text-muted-foreground">Compared with {ids.length} similar reference posts</summary>
     <ul className="mt-2 space-y-2">{q.data?.map((r) => <li key={r.id} className="border-l-2 border-border pl-2"><span className="font-semibold">Human verdict: {r.majority_label}{r.targets.length ? ` · ${r.targets.join(", ")}` : ""}</span><p className="break-words text-muted-foreground">{r.text}</p></li>)}</ul>
   </details>;
 }

@@ -23,5 +23,5 @@ export type Reference = { id: string; text: string; majority_label: string; targ
 export function referenceBlock(refs: Reference[]): string {
   if (!refs.length) return "";
   const lines = refs.map((r, i) => `${i + 1}. [human verdict: ${r.majority_label}${r.targets.length ? `; targets: ${r.targets.join(", ")}` : ""}${r.rationale_tokens.length ? `; key words: ${r.rationale_tokens.join(" ")}` : ""}] ${r.text.slice(0, 400)}`);
-  return `\n\nREFERENCE EXAMPLES (similar posts from the HateXplain research dataset, labelled by human annotators as hatespeech, offensive or normal). Compare the POST with how humans labelled these; they are calibration only, not the text being classified:\n${lines.join("\n")}`;
+  return `\n\nREFERENCE EXAMPLES (similar posts from the HateXplain and Measuring Hate Speech research datasets, labelled by human annotators as hatespeech, offensive, normal or undecided). Compare the POST with how humans labelled these; they are calibration only, not the text being classified:\n${lines.join("\n")}`;
 }

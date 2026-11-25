@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/references")({
   validateSearch: (x: Record<string, unknown>): S => ({ label: LABELS.includes(x["label"] as S["label"]) ? (x["label"] as S["label"]) : "all", target: TARGETS.includes(String(x["target"])) ? String(x["target"]) : "", q: typeof x["q"] === "string" ? x["q"].slice(0, 100) : "", page: Math.max(0, Number(x["page"]) || 0) }),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(refsQuery(deps)),
-  head: () => pageMeta("HateXplain reference posts", "Browse the 20,000 human-labelled HateXplain posts Claude compares against."),
+  head: () => pageMeta("Reference posts", "Browse the human-labelled HateXplain and Measuring Hate Speech posts Claude compares against."),
   errorComponent: ({ error }) => <p role="alert" className="text-destructive">{(error as Error).message}</p>,
   notFoundComponent: () => <p>Not found.</p>,
   component: References,
@@ -37,7 +37,7 @@ function References() {
   const pages = Math.ceil(data.count / PAGE);
   const sel = "h-9 rounded-md border border-input bg-card px-2 text-sm";
   return <div className="space-y-6">
-    <div><h1 className="text-3xl">HateXplain reference posts</h1><p className="text-sm text-muted-foreground">The full research dataset (Mathew et al., 2021, CC BY 4.0). Each post was labelled by three people. Claude compares every new post with the 5 most similar ones here. <Link to="/about" className="text-primary underline">About</Link></p></div>
+    <div><h1 className="text-3xl">Reference posts</h1><p className="text-sm text-muted-foreground">HateXplain (Mathew et al., 2021, CC BY 4.0) and Measuring Hate Speech (Kennedy et al., 2020, CC BY 4.0, scores averaged across annotators). Claude compares every new post with the 5 most similar ones here. <Link to="/about" className="text-primary underline">About</Link></p></div>
     <div className="flex flex-wrap items-end gap-3 border-y py-4">
       <label className="space-y-1 text-sm"><span className="block">Human verdict</span><select className={sel} value={s.label} onChange={(e) => set({ label: e.target.value as S["label"] })}>{LABELS.map((l) => <option key={l} value={l}>{l === "all" ? "All" : l}</option>)}</select></label>
       <label className="space-y-1 text-sm"><span className="block">Group targeted</span><select className={sel} value={s.target} onChange={(e) => set({ target: e.target.value })}><option value="">Any</option>{TARGETS.map((t) => <option key={t}>{t}</option>)}</select></label>
