@@ -178,7 +178,7 @@ export async function classifyPost(postId: string, leaseOwner?: string): Promise
 
 /** Posts analysed per scheduled run, and the most analysed per UTC day to keep AI cost predictable. */
 export const BATCH_SIZE = 50;
-export const DAILY_ANALYSIS_CAP = 100;
+export const DAILY_ANALYSIS_CAP = 120;
 export const MAX_BACKLOG_HOURS = 24;
 
 export async function classifyPendingPosts() {
