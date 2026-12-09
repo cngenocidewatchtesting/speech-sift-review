@@ -9,7 +9,25 @@ describe("trends", () => {
     expect(t.weeks).toEqual(["2026-11-02", "2026-11-09"]);
   });
 });
-import { periodChange, formatChange } from "./trends";
+import { periodChange, formatChange, collectedPeriodChange, type CollectedTrendCounts } from "./trends";
+describe("collected history aggregates", () => {
+  const rows: CollectedTrendCounts[] = [
+    { language: "en", total: 160000, week_current: 20, week_previous: 10, month_current: 60, month_previous: 30, year_current: 160000, year_previous: 0 },
+    { language: "sv", total: 2000, week_current: 10, week_previous: 10, month_current: 40, month_previous: 50, year_current: 2000, year_previous: 0 },
+  ];
+  it("sums weekly post counts rather than language bucket counts", () => {
+    expect(collectedPeriodChange(rows, "week")).toEqual({ current: 30, previous: 20, rate: 0.5 });
+  });
+  it("uses month counts for the monthly increase or decrease", () => {
+    expect(collectedPeriodChange(rows, "month")).toEqual({ current: 100, previous: 80, rate: 0.25 });
+  });
+  it("keeps all available yearly history with no earlier year", () => {
+    expect(collectedPeriodChange(rows, "year")).toEqual({ current: 162000, previous: 0, rate: null });
+  });
+  it("filters collected counts by the same inferred region as flagged posts", () => {
+    expect(collectedPeriodChange(rows, "month", "Nordics")).toEqual({ current: 40, previous: 50, rate: -0.2 });
+  });
+});
 describe("period change", () => {
   const now = new Date("2026-11-13T00:00:00Z");
   it("week rate compares last 7 days with the 7 before", () => {

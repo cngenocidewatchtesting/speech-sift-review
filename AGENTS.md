@@ -21,3 +21,4 @@
 - Rejected-post retention is a bounded database cleanup function called daily; confirmed-library references are excluded and dependent classifications/reviews are removed before eligible posts.
 - Counter-speech analyses use a separate additive table to preserve historical evidence; database validation blocks non-reply drafts and requires a reviewer for approval. No publishing endpoint exists.
 - HateXplain lives in reference_posts (loaded once via cron-authenticated /api/public/load-references); classifyPost adds the 5 trigram-nearest references to Claude's input and saves reference_ids — lookup failures never block analysis.
+- Trends reads staff-guarded database aggregates for collected totals and period counts, not individual collected posts, to keep history loading bounded as collection grows.

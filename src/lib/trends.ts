@@ -35,6 +35,26 @@ export function buildTrend(rows: TrendRow[]) {
 }
 
 export type Period = "week" | "month" | "year";
+export type CollectedTrendCounts = {
+  language: string | null;
+  total: number;
+  week_current: number;
+  week_previous: number;
+  month_current: number;
+  month_previous: number;
+  year_current: number;
+  year_previous: number;
+};
+/** Sum database counts, rather than treating each language bucket as one post. */
+export function collectedPeriodChange(rows: CollectedTrendCounts[], period: Period, region = "all") {
+  let current = 0, previous = 0;
+  for (const row of rows) {
+    if (region !== "all" && regionFor(row.language) !== region) continue;
+    current += row[`${period}_current`];
+    previous += row[`${period}_previous`];
+  }
+  return { current, previous, rate: previous ? (current - previous) / previous : null };
+}
 const DAYS: Record<Period, number> = { week: 7, month: 30, year: 365 };
 /** Compares the latest period (ending now) with the one before it. */
 export function periodChange(dates: string[], period: Period, now = new Date()) {

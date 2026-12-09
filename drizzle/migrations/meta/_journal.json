@@ -57,6 +57,13 @@
       "when": 1795621727190,
       "tag": "0007_allow_staff_reference_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796812793624,
+      "tag": "0008_speed_up_trends_counts",
+      "breakpoints": true
     }
   ]
 }

@@ -29,6 +29,7 @@ export type Database = {
           severity: number | null
           target_group: string | null
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["speech_category"]
           confidence?: number | null
@@ -89,6 +90,7 @@ export type Database = {
           status: string
           target_group: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           action_reason: string
@@ -148,6 +150,7 @@ export type Database = {
           updated_by: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           name: string
           updated_at?: string
@@ -175,6 +178,7 @@ export type Database = {
           pause_kind: string | null
           paused: boolean
         }
+        ComputedFields: never
         Insert: {
           cursor?: number
           last_inserted?: number
@@ -210,6 +214,7 @@ export type Database = {
           retention_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bluesky_enabled?: boolean
           id?: string
@@ -238,6 +243,7 @@ export type Database = {
           resolution_notes: string | null
           status: Database["public"]["Enums"]["correction_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -276,6 +282,7 @@ export type Database = {
           review_id: string
           status: Database["public"]["Enums"]["library_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           export_batch_id?: string | null
@@ -329,6 +336,7 @@ export type Database = {
           status: string
           text: string
         }
+        ComputedFields: never
         Insert: {
           archive_url?: string | null
           author_handle_hash?: string | null
@@ -371,6 +379,7 @@ export type Database = {
           display_name: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -386,16 +395,17 @@ export type Database = {
       reference_posts: {
         Row: {
           id: string
-          label_votes: Json
+          label_votes: NonNullable<Json>
           majority_label: string
           rationale_tokens: string[]
           source: string
           targets: string[]
           text: string
         }
+        ComputedFields: never
         Insert: {
           id: string
-          label_votes?: Json
+          label_votes?: NonNullable<Json>
           majority_label: string
           rationale_tokens?: string[]
           source?: string
@@ -404,7 +414,7 @@ export type Database = {
         }
         Update: {
           id?: string
-          label_votes?: Json
+          label_votes?: NonNullable<Json>
           majority_label?: string
           rationale_tokens?: string[]
           source?: string
@@ -426,6 +436,7 @@ export type Database = {
           reviewed_at: string
           reviewer_id: string
         }
+        ComputedFields: never
         Insert: {
           decision: Database["public"]["Enums"]["review_decision"]
           final_category?: Database["public"]["Enums"]["speech_category"] | null
@@ -466,6 +477,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -488,6 +500,7 @@ export type Database = {
           phrase: string
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -517,7 +530,23 @@ export type Database = {
         Args: { job_name: string; owner_id: string }
         Returns: boolean
       }
-      delete_expired_rejected_posts: { Args: never; Returns: number }
+      collected_trend_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          language: string
+          month_current: number
+          month_previous: number
+          total: number
+          week_current: number
+          week_previous: number
+          year_current: number
+          year_previous: number
+        }[]
+      }
+      delete_expired_rejected_posts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -530,7 +559,10 @@ export type Database = {
         Args: { job_name: string; owner_id: string }
         Returns: boolean
       }
-      resume_collection_classifier: { Args: never; Returns: undefined }
+      resume_collection_classifier: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       save_post_classification: {
         Args: { model_id: string; p_id: string; result: Json }
         Returns: boolean

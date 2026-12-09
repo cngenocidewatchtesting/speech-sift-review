@@ -14,3 +14,4 @@
 - [x] API key boxes in Settings (admin-only, write-only).
 - [x] Label every post: original vs reply, show parent text.
 - [x] White/navy/black academic look with Inter Tight.
+- [x] Fix Trends timeouts with staff-only collected-history counts; verified live totals, period comparisons, region/type filters, and desktop/mobile views.
