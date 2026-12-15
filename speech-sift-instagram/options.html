@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speech Sift settings</title>
+<style>
+  body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #222; }
+  label { display: block; margin-top: 16px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+  p.help { margin: 4px 0 0; color: #666; font-size: 13px; }
+  button { margin-top: 20px; padding: 8px 16px; border: 0; border-radius: 6px; background: #222; color: #fff; font: inherit; cursor: pointer; }
+  #status { margin-left: 10px; color: #1d5c3a; }
+</style>
+</head>
+<body>
+  <h1>Speech Sift settings</h1>
+  <label for="endpoint">Detection API address</label>
+  <input id="endpoint" type="url" placeholder="https://your-project.supabase.co/functions/v1/classify">
+  <p class="help">The address the extension sends comment text to. It receives <code>{"text": "..."}</code>.</p>
+
+  <label for="apiKey">API key (optional)</label>
+  <input id="apiKey" type="password" autocomplete="off">
+  <p class="help">Use a key made only for this extension, never a Supabase service-role key.</p>
+
+  <label for="threshold">Flag when score is at least</label>
+  <input id="threshold" type="number" min="0" max="1" step="0.05">
+
+  <button id="save" type="button">Save</button><span id="status"></span>
+  <script src="options.js"></script>
+</body>
+</html>

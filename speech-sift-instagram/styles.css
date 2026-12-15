@@ -1,0 +1,12 @@
+.sift-badge {
+  margin: 6px 16px 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid transparent;
+}
+.sift-badge[hidden] { display: none; }
+.sift-badge[data-state="checking"] { background: #f2f2f2; color: #444; }
+.sift-badge[data-state="ok"] { background: #e8f5ee; color: #1d5c3a; border-color: #bfe3cf; }
+.sift-badge[data-state="flagged"] { background: #fdecea; color: #8a1c12; border-color: #f5c2bc; font-weight: 600; }
+.sift-badge[data-state="error"] { background: #fff6e0; color: #6b4a00; border-color: #f0dca5; }
