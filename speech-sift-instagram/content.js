@@ -1,6 +1,6 @@
-// Watches Instagram comment boxes and checks the text as the person types.
+// Adds a "Check with Speech Sift" button under Instagram comment boxes.
+// Checks run only when the button is clicked, because Speech Sift has a daily analysis budget.
 
-const DEBOUNCE_MS = 700;
 const MIN_CHARS = 3;
 const watched = new WeakSet();
 
@@ -15,30 +15,52 @@ function readText(el) {
   return el.tagName === "TEXTAREA" ? el.value : el.innerText;
 }
 
-function badgeFor(el) {
-  let badge = el.__siftBadge;
-  if (badge && document.body.contains(badge)) return badge;
-  badge = document.createElement("div");
-  badge.className = "sift-badge";
-  badge.setAttribute("role", "status");
-  badge.setAttribute("aria-live", "polite");
+function panelFor(el) {
+  if (el.__siftPanel && document.body.contains(el.__siftPanel)) return el.__siftPanel;
+
+  const panel = document.createElement("div");
+  panel.className = "sift-panel";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "sift-button";
+  button.textContent = "Check with Speech Sift";
+
+  const result = document.createElement("div");
+  result.className = "sift-badge";
+  result.setAttribute("role", "status");
+  result.setAttribute("aria-live", "polite");
+  result.hidden = true;
+
+  // Keep Instagram from treating the click as leaving or submitting the comment.
+  button.addEventListener("mousedown", (e) => e.preventDefault());
+  button.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    check(el);
+  });
+
+  panel.append(button, result);
   const anchor = el.closest("form") || el.parentElement;
-  anchor.insertAdjacentElement("afterend", badge);
-  el.__siftBadge = badge;
-  return badge;
+  anchor.insertAdjacentElement("afterend", panel);
+  el.__siftPanel = panel;
+  return panel;
 }
 
 function show(el, state, text) {
-  const badge = badgeFor(el);
+  const panel = panelFor(el);
+  const badge = panel.querySelector(".sift-badge");
+  const button = panel.querySelector(".sift-button");
   badge.dataset.state = state;
   badge.textContent = text;
   badge.hidden = !text;
+  button.disabled = state === "checking";
 }
 
 function check(el) {
   const text = readText(el).trim();
   if (text.length < MIN_CHARS) {
-    show(el, "idle", "");
+    show(el, "error", "Type a comment first.");
     return;
   }
   show(el, "checking", "Checking with Speech Sift…");
@@ -48,7 +70,7 @@ function check(el) {
       return;
     }
     if (reply.error === "not-configured") {
-      show(el, "error", "Speech Sift isn't set up yet. Click the extension icon to add your detection tool's address.");
+      show(el, "error", "Speech Sift isn't set up yet. Click the extension icon to add the API address and key.");
       return;
     }
     if (reply.error) {
@@ -56,12 +78,12 @@ function check(el) {
       return;
     }
     const r = reply.result;
-    const pct = typeof r.score === "number" ? ` (${Math.round(r.score * 100)}%)` : "";
+    const pct = typeof r.score === "number" ? ` (${Math.round(r.score * 100)}% confidence)` : "";
+    const why = r.reason ? ` ${r.reason}` : "";
     if (r.flagged) {
-      const why = r.reason ? ` ${r.reason}` : "";
-      show(el, "flagged", `⚠ This may be hate speech${r.label ? `: ${r.label}` : ""}${pct}.${why}`);
+      show(el, "flagged", `⚠ Possible ${r.label}${pct}.${why}`);
     } else {
-      show(el, "ok", `No hate speech detected${pct}.`);
+      show(el, "ok", `No violation detected${pct}.${why}`);
     }
   });
 }
@@ -69,10 +91,13 @@ function check(el) {
 function watch(el) {
   if (watched.has(el)) return;
   watched.add(el);
-  let timer;
+  panelFor(el);
+  // Clear an old result once the comment changes.
   el.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => check(el), DEBOUNCE_MS);
+    const badge = el.__siftPanel?.querySelector(".sift-badge");
+    if (badge && !badge.hidden && badge.dataset.state !== "checking") {
+      badge.hidden = true;
+    }
   });
 }
 

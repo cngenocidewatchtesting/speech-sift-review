@@ -1,32 +1,33 @@
 # Speech Sift for Instagram
 
-A Chrome extension that checks Instagram comments with the Speech Sift hate speech detection tool while you type, before you post.
+A Chrome extension that adds a "Check with Speech Sift" button under Instagram comment boxes, so you can check a comment with the Speech Sift classifier before you post it. Checks only run when you click, because Speech Sift has a daily analysis budget.
 
 ## Install (developer mode)
 
 1. Unzip this folder.
 2. In Chrome, go to `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `speech-sift-instagram` folder.
-4. Click the extension icon and enter your detection API address (and a key, if it needs one).
-5. Open instagram.com, start typing a comment, and a result appears under the comment box.
+4. Click the extension icon and enter the Speech Sift classify address (ending in `/api/public/classify`) and the API key.
+5. Open instagram.com, type a comment, click **Check with Speech Sift**, and the result appears under the comment box.
 
 ## What the detection API needs to do
 
 The extension sends:
 
-```json
-POST <your endpoint>
-{ "text": "the comment being typed", "platform": "instagram", "source": "comment-draft" }
+```
+POST /api/public/classify
+x-api-key: <Speech Sift API key>
+{ "text": "the comment", "platform": "instagram", "source": "comment-draft" }
 ```
 
-It understands responses that contain any of these fields:
+It expects Speech Sift's monitor classification back:
 
-- `flagged` or `is_hate_speech` (true/false)
-- `score`, `toxicity` or `probability` (0 to 1)
-- `label`, `category` or `classification`
-- `explanation`, `reason` or `rationale`
+```json
+{ "flagged": true, "label": "hate_speech", "confidence": 0.82,
+  "target_group": "...", "short_reason": "...", "is_counter_speech_or_reporting": false }
+```
 
-If your API uses other names, edit `normalise()` in `background.js`.
+The route that answers this is in `server-route/classify.ts` (see below).
 
 ## Limits
 

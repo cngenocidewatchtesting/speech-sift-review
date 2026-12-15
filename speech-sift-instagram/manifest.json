@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Speech Sift for Instagram",
-  "version": "0.1.0",
-  "description": "Checks Instagram comments with Genocide Watch's hate speech detection tool while you type, before you post.",
+  "version": "0.2.0",
+  "description": "Checks Instagram comments with Genocide Watch's hate speech detection tool with one click, before you post.",
   "permissions": ["storage"],
   "host_permissions": ["https://www.instagram.com/*", "<all_urls>"],
   "background": { "service_worker": "background.js" },

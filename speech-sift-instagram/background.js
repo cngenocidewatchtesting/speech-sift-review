@@ -10,24 +10,35 @@ async function getSettings() {
 
 // Turns whatever the detection tool returns into { flagged, score, label, reason }.
 // Edit this if your API uses different field names.
+const LABEL_NAMES = {
+  incitement_to_genocide: "incitement to genocide",
+  violent_threat: "violent threat",
+  dehumanization: "dehumanization",
+  hate_speech: "hate speech",
+  genocide_denial_or_glorification: "genocide denial or glorification",
+  not_violating: "not violating"
+};
+
 function normalise(data, threshold) {
   const score =
-    typeof data.score === "number" ? data.score :
-    typeof data.toxicity === "number" ? data.toxicity :
-    typeof data.probability === "number" ? data.probability : null;
+    typeof data.confidence === "number" ? data.confidence :
+    typeof data.score === "number" ? data.score : null;
 
-  const label = data.label || data.category || data.classification || "";
+  const rawLabel = data.label || data.category || "";
+  const label = LABEL_NAMES[rawLabel] || rawLabel.replace(/_/g, " ");
   const flagged =
     typeof data.flagged === "boolean" ? data.flagged :
-    typeof data.is_hate_speech === "boolean" ? data.is_hate_speech :
-    score !== null ? score >= threshold :
-    /hate|toxic|offensive|abusive/i.test(label);
+    rawLabel ? rawLabel !== "not_violating" && rawLabel !== "none" :
+    score !== null && score >= threshold;
+
+  const target = data.target_group ? ` Target: ${data.target_group}.` : "";
+  const context = data.is_counter_speech_or_reporting ? " Looks like counter-speech or reporting." : "";
 
   return {
     flagged,
     score,
     label,
-    reason: data.explanation || data.reason || data.rationale || ""
+    reason: `${data.short_reason || data.rationale || ""}${flagged ? target : context}`.trim()
   };
 }
 
@@ -45,12 +56,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {})
+          ...(apiKey ? { "x-api-key": apiKey } : {})
         },
         body: JSON.stringify({ text: msg.text, platform: "instagram", source: "comment-draft" })
       });
       if (!res.ok) {
-        sendResponse({ error: `HTTP ${res.status}` });
+        const body = await res.json().catch(() => null);
+        sendResponse({ error: body?.error ? `${res.status}: ${body.error}` : `HTTP ${res.status}` });
         return;
       }
       const data = await res.json();

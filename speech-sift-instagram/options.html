@@ -15,12 +15,12 @@
 <body>
   <h1>Speech Sift settings</h1>
   <label for="endpoint">Detection API address</label>
-  <input id="endpoint" type="url" placeholder="https://your-project.supabase.co/functions/v1/classify">
-  <p class="help">The address the extension sends comment text to. It receives <code>{"text": "..."}</code>.</p>
+  <input id="endpoint" type="url" placeholder="https://your-speech-sift-site/api/public/classify">
+  <p class="help">The Speech Sift address that checks one comment, ending in <code>/api/public/classify</code>.</p>
 
-  <label for="apiKey">API key (optional)</label>
+  <label for="apiKey">API key</label>
   <input id="apiKey" type="password" autocomplete="off">
-  <p class="help">Use a key made only for this extension, never a Supabase service-role key.</p>
+  <p class="help">The Speech Sift API key. It is sent as the <code>x-api-key</code> header. Never use a Supabase service-role key.</p>
 
   <label for="threshold">Flag when score is at least</label>
   <input id="threshold" type="number" min="0" max="1" step="0.05">
